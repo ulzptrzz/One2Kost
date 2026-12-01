@@ -20,12 +20,14 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $role
  * @property string|null $phone
  * @property string|null $id_card_number
+ * @property string|null $ktp_image
  * @property string|null $avatar
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
+
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -38,6 +40,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         'role',
         'phone',
         'id_card_number',
+        'ktp_image',
         'avatar',
         'email_verified_at',
     ];
@@ -65,6 +68,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function isTenant(): bool
     {
         return $this->role === 'tenant';
+    }
+
+    public function hasCompleteProfile(): bool
+    {
+        return filled($this->name)
+            && filled($this->email)
+            && filled($this->phone)
+            && filled($this->id_card_number)
+            && filled($this->ktp_image);
     }
 
     public function bookings()

@@ -1,6 +1,12 @@
+@php
+    $isAdmin = auth()->check() && auth()->user()->role === 'admin';
+@endphp
+
 <nav aria-label="Navigasi Utama Kost2Kost"
      x-data="{
-         activeTab: '{{ request()->routeIs('home') ? 'home' : (request()->routeIs('tenant.history') || request()->routeIs('tenant.payments') || request()->routeIs('tenant.dashboard') || (request()->routeIs('tenant.locked') && request('feature') === 'history') ? 'history' : (request()->routeIs('tenant.damages') || (request()->routeIs('tenant.locked') && request('feature') === 'damage') ? 'damage' : (request()->routeIs('tenant.guests') || (request()->routeIs('tenant.locked') && request('feature') === 'visitor') ? 'visitor' : ''))) }}',
+         activeTab: '{{ request()->routeIs('home') ? 'home' : (request()->routeIs('tenant.history') || request()->routeIs('tenant.payments') || request()->routeIs('tenant.dashboard') || (request()->routeIs('tenant.locked') && request('feature') === 'history') ? 'history' : (request()->routeIs('tenant.damages') || (request()->routeIs('tenant.locked') && request('feature') === 'damage') ? 'damage' : (request()->routeIs('tenant.guests') || (request()->routeIs('tenant.locked') && request('feature') === 'visitor') ? 'visitor' : (request()->routeIs('tenant.profile') ? 'profile' : '')))) }}',
+         showAdminBlockedModal: false,
+         blockedFeatureName: '',
          init() {
              if (this.activeTab === 'home' && window.location.hash === '#katalog') {
                  this.activeTab = 'kamar';
@@ -28,13 +34,20 @@
                  history.replaceState(null, '', '#katalog');
                  document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
              }
+         },
+         handleTenantMenu(e, featureLabel) {
+             @if ($isAdmin)
+                 e.preventDefault();
+                 this.blockedFeatureName = featureLabel;
+                 this.showAdminBlockedModal = true;
+             @endif
          }
      }"
      class="fixed bottom-0 inset-x-0 w-full z-50 bg-[#FAF6EE]/95 backdrop-blur-md border-t border-[#DFD2BE] px-2 py-1.5 shadow-[0_-4px_16px_rgba(45,35,28,0.06)]
             sm:bottom-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[94%] sm:max-w-lg sm:border sm:rounded-full sm:px-3 sm:py-2 sm:shadow-xl sm:shadow-[#2D231C]/15">
     <div class="max-w-lg mx-auto grid grid-cols-6 gap-1 items-center justify-items-center">
 
-        <!-- 1. Home / Dashboard -->
+        <!-- 1. Home -->
         <a href="{{ route('home') }}"
            @click="goHome($event)"
            :class="activeTab === 'home' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"
@@ -68,8 +81,9 @@
             </span>
         </a>
 
-        <!-- 3. History -->
+        <!-- 3. History / Pembayaran -->
         <a href="{{ auth()->check() ? route('tenant.history') : route('tenant.locked', ['feature' => 'history']) }}"
+           @click="handleTenantMenu($event, 'Pembayaran & Riwayat Sewa')"
            :class="activeTab === 'history' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"
            class="group flex flex-col items-center justify-center w-full h-12 sm:h-13 rounded-2xl sm:rounded-full transition-all duration-200">
             <svg class="w-6 h-6 shrink-0"
@@ -86,6 +100,7 @@
 
         <!-- 4. Damage -->
         <a href="{{ auth()->check() ? route('tenant.damages') : route('tenant.locked', ['feature' => 'damage']) }}"
+           @click="handleTenantMenu($event, 'Laporan Kerusakan Fasilitas')"
            :class="activeTab === 'damage' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"
            class="group flex flex-col items-center justify-center w-full h-12 sm:h-13 rounded-2xl sm:rounded-full transition-all duration-200">
             <svg class="w-6 h-6 shrink-0"
@@ -103,6 +118,7 @@
 
         <!-- 5. Visitor -->
         <a href="{{ auth()->check() ? route('tenant.guests') : route('tenant.locked', ['feature' => 'visitor']) }}"
+           @click="handleTenantMenu($event, 'Laporan Kunjungan Tamu')"
            :class="activeTab === 'visitor' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"
            class="group flex flex-col items-center justify-center w-full h-12 sm:h-13 rounded-2xl sm:rounded-full transition-all duration-200">
             <svg class="w-6 h-6 shrink-0"
@@ -117,19 +133,22 @@
             </span>
         </a>
 
-        <!-- 6. Login / Logout -->
+        <!-- 6. Profil (Saat Login) / Masuk (Saat Belum Login) -->
         @auth
-            <form method="POST" action="{{ route('logout') }}" class="w-full">
-                @csrf
-                <button type="submit"
-                        class="group flex flex-col items-center justify-center w-full h-12 sm:h-13 rounded-2xl sm:rounded-full transition-all duration-200 text-[#9E4735]/80 hover:bg-[#F7E5DF] hover:text-[#9E4735] cursor-pointer">
-                    <svg class="w-6 h-6 shrink-0"
-                         fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                    </svg>
-                </button>
-            </form>
+            <a href="{{ route('tenant.profile') }}"
+               :class="activeTab === 'profile' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"
+               class="group flex flex-col items-center justify-center w-full h-12 sm:h-13 rounded-2xl sm:rounded-full transition-all duration-200">
+                <svg class="w-6 h-6 shrink-0"
+                     fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span class="text-[10px] font-bold tracking-tight mt-0.5 leading-none"
+                      x-show="activeTab === 'profile'"
+                      x-cloak>
+                    Profil
+                </span>
+            </a>
         @else
             <a href="{{ route('login') }}"
                class="group flex flex-col items-center justify-center w-full h-12 sm:h-13 rounded-2xl sm:rounded-full transition-all duration-200 text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]">
@@ -142,4 +161,44 @@
         @endauth
 
     </div>
+
+    <!-- POP-UP AKSES DITOLAK UNTUK ADMIN -->
+    @if ($isAdmin)
+        <template x-teleport="body">
+            <div x-show="showAdminBlockedModal"
+                 x-cloak
+                 class="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+                 role="dialog"
+                 aria-modal="true">
+                <div class="fixed inset-0 bg-[#2D231C]/50 backdrop-blur-xs"
+                     @click="showAdminBlockedModal = false"></div>
+
+                <div class="relative z-10 w-full max-w-sm rounded-2xl bg-[#FAF6EE] border border-[#E2D6C3] p-6 text-center shadow-2xl space-y-4">
+                    <!-- Icon Silang Cokelat Muda di Tengah -->
+                    <div class="w-14 h-14 mx-auto rounded-full bg-[#EFE4D4] flex items-center justify-center text-[#C29A78]">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h3 class="text-base font-extrabold text-[#5C402C]">
+                            Anda Tidak Bisa Mengakses Ini
+                        </h3>
+                        <p class="text-xs text-[#7A563C] leading-relaxed">
+                            Menu <span class="font-semibold text-[#5C402C]" x-text="blockedFeatureName"></span> hanya tersedia untuk akun penyewa.
+                        </p>
+                    </div>
+
+                    <div class="pt-1">
+                        <button type="button"
+                                @click="showAdminBlockedModal = false"
+                                class="w-full py-2.5 px-4 rounded-xl bg-[#A67B5B] hover:bg-[#8F6547] text-[#FAF6EE] text-xs font-bold transition cursor-pointer">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    @endif
 </nav>

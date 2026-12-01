@@ -62,6 +62,31 @@ class LandingPage extends Component
         $this->startDate = Carbon::today()->addDay()->toDateString();
     }
 
+    protected function ensureProfileReadyForBooking($roomId): bool
+    {
+        if (!auth()->check()) {
+            session()->put('intended_room_id', $roomId);
+            $this->redirectRoute('login');
+            return false;
+        }
+
+        $user = auth()->user();
+
+        if ($user->isAdmin()) {
+            session()->flash('booking_error', 'Akun Pengelola (Admin) tidak dapat melakukan booking kamar. Gunakan akun penyewa.');
+            return false;
+        }
+
+        if (!$user->hasCompleteProfile()) {
+            session()->flash('incomplete_profile_popup', true);
+            session()->put('pending_booking_room_id', $roomId);
+            $this->redirectRoute('tenant.profile', ['incomplete' => 1]);
+            return false;
+        }
+
+        return true;
+    }
+
     public function openRoomDetailModal($roomId)
     {
         $this->detailRoom = Room::with(['activeBooking', 'roomType', 'facilityItems'])->findOrFail($roomId);
@@ -96,6 +121,10 @@ class LandingPage extends Component
 
     public function bookFromDetail($roomId)
     {
+        if (!$this->ensureProfileReadyForBooking($roomId)) {
+            return;
+        }
+
         $this->showRoomDetailModal = false;
         $this->detailRoom = null;
         $this->openBookingModal($roomId);
@@ -103,6 +132,10 @@ class LandingPage extends Component
 
     public function openBookingModal($roomId)
     {
+        if (!$this->ensureProfileReadyForBooking($roomId)) {
+            return;
+        }
+
         $this->showRoomDetailModal = false;
         $this->selectedRoom = Room::with(['activeBooking', 'roomType'])->findOrFail($roomId);
         $this->showBookingModal = true;
@@ -198,13 +231,9 @@ class LandingPage extends Component
 
     public function submitBooking()
     {
-        if (!auth()->check()) {
-            session()->put('intended_room_id', $this->selectedRoom->id);
-            return redirect()->route('login')->with('warning', 'Silakan masuk atau daftar akun terlebih dahulu untuk melanjutkan pengajuan sewa kamar.');
-        }
+        $roomId = $this->selectedRoom?->id;
 
-        if (auth()->user()->isAdmin()) {
-            session()->flash('booking_error', 'Akun Pengelola (Admin) tidak dapat melakukan booking kamar. Gunakan akun penyewa.');
+        if (!$this->ensureProfileReadyForBooking($roomId)) {
             return;
         }
 

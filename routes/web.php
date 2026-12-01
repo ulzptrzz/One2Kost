@@ -17,6 +17,8 @@ use App\Livewire\LandingPage;
 use App\Livewire\Tenant\DamageReportIndex;
 use App\Livewire\Tenant\GuestReportIndex;
 use App\Livewire\Tenant\PaymentHistory;
+use App\Livewire\Tenant\ProfilePage;
+
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -93,12 +95,17 @@ Route::prefix('tenant')
     ->group(function () {
         Route::get('/pembayaran', fn() => redirect()->route('tenant.history'))->name('payments');
 
-        // Menu History
+        // Payment History
         Route::get('/history', PaymentHistory::class)->name('history');
 
-        // Menu Damage & Visitor
+        // Damage 
         Route::get('/laporan-kerusakan', DamageReportIndex::class)->name('damages');
+
+        // Visitor
         Route::get('/laporan-tamu', GuestReportIndex::class)->name('guests');
+
+        // Profil Penyewa
+        Route::get('/profil', ProfilePage::class)->name('profile');
     });
 
 // Admin Portal Routes
