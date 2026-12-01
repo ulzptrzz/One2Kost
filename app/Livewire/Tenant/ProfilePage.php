@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Tenant;
 
-use Illuminate\Support\Facades\File;
+use App\Services\FileUploadService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -50,7 +50,7 @@ class ProfilePage extends Component
             'phone' => ['required', 'string', 'min:9', 'max:20'],
             'id_card_number' => ['required', 'string', 'min:12', 'max:20'],
             'password' => ['nullable', 'string', 'min:8'],
-            'ktp_photo' => [$this->existing_ktp_photo ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'ktp_photo' => [$this->existing_ktp_photo ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email wajib diisi.',
@@ -63,7 +63,7 @@ class ProfilePage extends Component
             'password.min' => 'Password baru minimal 8 karakter.',
             'ktp_photo.required' => 'Foto KTP wajib diunggah.',
             'ktp_photo.image' => 'File KTP harus berupa gambar.',
-            'ktp_photo.max' => 'Ukuran foto KTP maksimal 3 MB.',
+            'ktp_photo.max' => 'Ukuran foto KTP maksimal 5 MB.',
         ]);
 
         $data = [
@@ -78,24 +78,9 @@ class ProfilePage extends Component
         }
 
         if ($this->ktp_photo) {
-            $uploadDir = public_path('uploads/ktp');
-            if (!File::exists($uploadDir)) {
-                File::makeDirectory($uploadDir, 0755, true);
-            }
-
-            if ($this->existing_ktp_photo && !str_starts_with($this->existing_ktp_photo, 'http')) {
-                $oldFile = public_path(ltrim($this->existing_ktp_photo, '/'));
-                if (File::exists($oldFile)) {
-                    File::delete($oldFile);
-                }
-            }
-
-            $filename = 'ktp_' . $user->id . '_' . time() . '.' . $this->ktp_photo->getClientOriginalExtension();
-            File::copy($this->ktp_photo->getRealPath(), $uploadDir . '/' . $filename);
-
-            $relativePath = '/uploads/ktp/' . $filename;
-            $data['ktp_image'] = $relativePath;
-            $this->existing_ktp_photo = $relativePath;
+            $imagePath = FileUploadService::upload($this->ktp_photo, 'ktp');
+            $data['ktp_image'] = $imagePath;
+            $this->existing_ktp_photo = $imagePath;
         }
 
         $user->update($data);
@@ -105,11 +90,12 @@ class ProfilePage extends Component
         $this->showIncompleteModal = false;
 
         session()->forget(['incomplete_profile_popup', 'pending_booking_room_id']);
-        session()->flash('profile_success', 'Data profil berhasil disimpan.');
+        session()->flash('success', 'Data profil berhasil disimpan.');
     }
 
     public function render()
     {
-        return view('livewire.tenant.profile-page');
+        return view('livewire.tenant.profile-page')
+            ->layout('layouts.tms-tenant', ['title' => 'Profil Penyewa']);
     }
 }
