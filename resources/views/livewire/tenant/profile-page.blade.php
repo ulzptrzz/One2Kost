@@ -1,138 +1,157 @@
-<div class="space-y-5 pb-24">
+<div class="fixed inset-0 z-40 grid grid-cols-1 lg:grid-cols-2 bg-[#FAF6EE] text-[#5C402C] overflow-y-auto">
 
-    <!-- FORM DATA PROFIL -->
-    <div class="bg-[#FAF6EE] rounded-lg border border-[#E2D6C3] overflow-hidden">
-        <div class="px-5 py-3 bg-[#F3ECE0] border-b border-[#E2D6C3]">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#8F6547]">Profil & Identitas Penyewa</h3>
-        </div>
+    <!-- KOLOM KIRI: FORM PROFIL (GAYA LOGIN, TANPA KEMBALI KE BERANDA) -->
+    <div class="flex flex-col justify-center px-6 sm:px-14 lg:px-20 py-10 pb-28">
+        <div class="w-full max-w-md mx-auto flex flex-col gap-4">
+            <div class="space-y-1">
+                <h1 class="text-2xl font-bold tracking-tight text-[#5C402C]">Profil Akun</h1>
+                <p class="text-xs sm:text-sm text-[#8F6547]">Lengkapi data diri dan foto KTP Anda untuk melanjutkan</p>
+            </div>
 
-        <form wire:submit.prevent="saveProfile" class="p-5 space-y-4 text-xs text-[#5C402C]">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            @if (session()->has('success'))
+                <div class="px-3.5 py-2.5 rounded-xl bg-[#EBF2E6] border border-[#C6D8BA] text-[#3F5E30] text-xs font-medium flex items-center justify-between gap-2">
+                    <span>{{ session('success') }}</span>
+                    <a href="{{ route('home') }}#katalog" class="underline font-semibold shrink-0">Katalog →</a>
+                </div>
+            @endif
+
+            <form wire:submit.prevent="saveProfile" class="flex flex-col gap-3">
+                <!-- Nama Lengkap -->
                 <div>
-                    <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1.5">
-                        Nama Lengkap <span class="text-[#9E4735]">*</span>
-                    </label>
-                    <input type="text"
+                    <label for="name" class="block text-xs font-semibold text-[#5C402C] mb-1">Nama Lengkap *</label>
+                    <input id="name"
+                           type="text"
                            wire:model="name"
                            placeholder="Nama lengkap"
-                           class="w-full px-3 py-2.5 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0]/60 text-[#5C402C] placeholder-[#9C785C] text-xs outline-none focus:ring-2 focus:ring-[#A67B5B]">
+                           class="w-full px-3.5 py-2 rounded-xl border border-[#DDD0BC] bg-[#F3ECE0] text-sm text-[#5C402C] placeholder-[#A88B73] focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/25 focus:border-[#A67B5B] outline-none transition">
                     @error('name')
-                        <span class="text-xs text-[#9E4735] mt-1 block">{{ $message }}</span>
+                        <p class="mt-1 text-xs text-[#9E4735]">{{ $message }}</p>
                     @enderror
                 </div>
 
+                <!-- Email -->
                 <div>
-                    <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1.5">
-                        Email / Gmail <span class="text-[#9E4735]">*</span>
-                    </label>
-                    <input type="email"
+                    <label for="email" class="block text-xs font-semibold text-[#5C402C] mb-1">Email *</label>
+                    <input id="email"
+                           type="email"
                            wire:model="email"
                            placeholder="nama@email.com"
-                           class="w-full px-3 py-2.5 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0]/60 text-[#5C402C] placeholder-[#9C785C] text-xs outline-none focus:ring-2 focus:ring-[#A67B5B]">
+                           class="w-full px-3.5 py-2 rounded-xl border border-[#DDD0BC] bg-[#F3ECE0] text-sm text-[#5C402C] placeholder-[#A88B73] focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/25 focus:border-[#A67B5B] outline-none transition">
                     @error('email')
-                        <span class="text-xs text-[#9E4735] mt-1 block">{{ $message }}</span>
-                    @enderror
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1.5">
-                        No. Telepon <span class="text-[#9E4735]">*</span>
-                    </label>
-                    <input type="text"
-                           wire:model="phone"
-                           placeholder="08xxxxxxxxxx"
-                           class="w-full px-3 py-2.5 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0]/60 text-[#5C402C] placeholder-[#9C785C] text-xs outline-none focus:ring-2 focus:ring-[#A67B5B]">
-                    @error('phone')
-                        <span class="text-xs text-[#9E4735] mt-1 block">{{ $message }}</span>
+                        <p class="mt-1 text-xs text-[#9E4735]">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1.5">
-                        NIK / No. KTP <span class="text-[#9E4735]">*</span>
-                    </label>
-                    <input type="text"
-                           wire:model="id_card_number"
-                           placeholder="16 digit NIK"
-                           class="w-full px-3 py-2.5 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0]/60 text-[#5C402C] placeholder-[#9C785C] text-xs outline-none focus:ring-2 focus:ring-[#A67B5B]">
-                    @error('id_card_number')
-                        <span class="text-xs text-[#9E4735] mt-1 block">{{ $message }}</span>
-                    @enderror
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1.5">
-                    Foto KTP <span class="text-[#9E4735]">*</span>
-                </label>
-                <input type="file"
-                       wire:model="ktp_photo"
-                       accept="image/*"
-                       class="w-full px-3 py-2 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0]/60 text-xs text-[#7A563C] file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#EFE4D4] file:text-[#5C402C] hover:file:bg-[#E2D6C3] cursor-pointer">
-                <span wire:loading wire:target="ktp_photo" class="text-xs text-[#A67B5B] mt-1 block">
-                    Mengunggah foto KTP...
-                </span>
-                @error('ktp_photo')
-                    <span class="text-xs text-[#9E4735] mt-1 block">{{ $message }}</span>
-                @enderror
-
-                @if ($ktp_photo)
-                    <div class="mt-2.5 text-xs text-[#8F6547]">
-                        Preview:
-                        <img src="{{ $ktp_photo->temporaryUrl() }}"
-                             alt="Preview Foto KTP"
-                             class="mt-1.5 h-24 rounded-lg border border-[#E2D6C3] object-cover">
+                <!-- No Telepon & NIK -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="phone" class="block text-xs font-semibold text-[#5C402C] mb-1">No. Telepon *</label>
+                        <input id="phone"
+                               type="text"
+                               wire:model="phone"
+                               placeholder="08xxxxxxxxxx"
+                               class="w-full px-3.5 py-2 rounded-xl border border-[#DDD0BC] bg-[#F3ECE0] text-sm text-[#5C402C] placeholder-[#A88B73] focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/25 focus:border-[#A67B5B] outline-none transition">
+                        @error('phone')
+                            <p class="mt-1 text-xs text-[#9E4735]">{{ $message }}</p>
+                        @enderror
                     </div>
-                @elseif ($existing_ktp_photo)
-                    <div class="mt-2.5 text-xs text-[#8F6547]">
-                        Foto KTP tersimpan:
-                        <img src="{{ str_starts_with($existing_ktp_photo, 'http') ? $existing_ktp_photo : asset(ltrim($existing_ktp_photo, '/')) }}"
-                             alt="Foto KTP Tersimpan"
-                             class="mt-1.5 h-24 rounded-lg border border-[#E2D6C3] object-cover">
+
+                    <div>
+                        <label for="id_card_number" class="block text-xs font-semibold text-[#5C402C] mb-1">NIK / No. KTP *</label>
+                        <input id="id_card_number"
+                               type="text"
+                               wire:model="id_card_number"
+                               placeholder="16 digit NIK"
+                               class="w-full px-3.5 py-2 rounded-xl border border-[#DDD0BC] bg-[#F3ECE0] text-sm text-[#5C402C] placeholder-[#A88B73] focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/25 focus:border-[#A67B5B] outline-none transition">
+                        @error('id_card_number')
+                            <p class="mt-1 text-xs text-[#9E4735]">{{ $message }}</p>
+                        @enderror
                     </div>
-                @endif
-            </div>
+                </div>
 
-            <div>
-                <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1.5">
-                    Password Baru <span class="font-normal text-[#8F6547] normal-case">(opsional)</span>
-                </label>
-                <input type="password"
-                       wire:model="password"
-                       placeholder="Kosongkan jika tidak ingin mengubah password"
-                       class="w-full px-3 py-2.5 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0]/60 text-[#5C402C] placeholder-[#9C785C] text-xs outline-none focus:ring-2 focus:ring-[#A67B5B]">
-                @error('password')
-                    <span class="text-xs text-[#9E4735] mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
+                <!-- Foto KTP -->
+                <div>
+                    <label for="ktp_photo" class="block text-xs font-semibold text-[#5C402C] mb-1">Foto KTP *</label>
+                    <input id="ktp_photo"
+                           type="file"
+                           wire:model="ktp_photo"
+                           accept="image/*"
+                           class="w-full px-3 py-1.5 rounded-xl border border-[#DDD0BC] bg-[#F3ECE0] text-xs text-[#5C402C] file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#EFE4D4] file:text-[#5C402C] hover:file:bg-[#E2D6C3] focus:bg-[#FAF6EE] outline-none transition cursor-pointer">
+                    <span wire:loading wire:target="ktp_photo" class="mt-1 text-xs text-[#8F6547] block">
+                        Mengunggah foto KTP...
+                    </span>
+                    @error('ktp_photo')
+                        <p class="mt-1 text-xs text-[#9E4735]">{{ $message }}</p>
+                    @enderror
 
-            <div class="pt-4 border-t border-[#E8DEC9] flex items-center justify-between gap-2.5">
-                <button type="button"
-                        wire:click="$set('showLogoutModal', true)"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F9E6E2] border border-[#E0B5AC] text-[#9E4735] font-bold text-xs hover:bg-[#F3D5CF] transition cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                    </svg>
-                    Logout
-                </button>
+                    @if ($ktp_photo)
+                        <div class="mt-2 flex items-center gap-2.5">
+                            <img src="{{ $ktp_photo->temporaryUrl() }}" alt="Preview KTP" class="h-12 w-20 object-cover rounded-lg border border-[#DDD0BC]">
+                            <span class="text-xs text-[#8F6547]">Pratinjau foto baru</span>
+                        </div>
+                    @elseif ($existing_ktp_photo)
+                        <div class="mt-2 flex items-center gap-2.5">
+                            <img src="{{ str_starts_with($existing_ktp_photo, 'http') ? $existing_ktp_photo : asset(ltrim($existing_ktp_photo, '/')) }}" alt="Foto KTP" class="h-12 w-20 object-cover rounded-lg border border-[#DDD0BC]">
+                            <span class="text-xs text-[#8F6547]">Foto KTP tersimpan</span>
+                        </div>
+                    @endif
+                </div>
 
-                <button type="submit"
-                        wire:loading.attr="disabled"
-                        class="px-5 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer">
-                    <span wire:loading.remove wire:target="saveProfile">Simpan Profil</span>
-                    <span wire:loading wire:target="saveProfile">Menyimpan...</span>
-                </button>
-            </div>
-        </form>
+                <!-- Password Baru -->
+                <div>
+                    <label for="password" class="block text-xs font-semibold text-[#5C402C] mb-1">
+                        Password Baru <span class="font-normal text-[#8F6547]">(opsional)</span>
+                    </label>
+                    <input id="password"
+                           type="password"
+                           wire:model="password"
+                           placeholder="Kosongkan jika tetap"
+                           class="w-full px-3.5 py-2 rounded-xl border border-[#DDD0BC] bg-[#F3ECE0] text-sm text-[#5C402C] placeholder-[#A88B73] focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/25 focus:border-[#A67B5B] outline-none transition">
+                    @error('password')
+                        <p class="mt-1 text-xs text-[#9E4735]">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Tombol Simpan & Logout -->
+                <div class="pt-1 flex flex-col gap-2.5">
+                    <button type="submit"
+                            wire:loading.attr="disabled"
+                            class="w-full py-2.5 px-5 rounded-full bg-[#A67B5B] hover:bg-[#8F6547] text-[#FAF6EE] text-sm font-semibold shadow-xs transition cursor-pointer">
+                        <span wire:loading.remove wire:target="saveProfile">Simpan Profil</span>
+                        <span wire:loading wire:target="saveProfile">Menyimpan...</span>
+                    </button>
+
+                    <button type="button"
+                            wire:click="$set('showLogoutModal', true)"
+                            class="w-full py-2 px-5 rounded-full border border-[#E0B5AC] bg-[#F9E6E2] hover:bg-[#F3D5CF] text-[#9E4735] text-xs font-semibold transition cursor-pointer">
+                        Logout
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- KOLOM KANAN: FOTO KAMAR KOS (GAYA LOGIN) -->
+    <div class="hidden lg:block relative min-h-screen overflow-hidden bg-[#2D231C]">
+        <img src="/images/kost.png" alt="Kamar Hunian One2Kost" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#241B15]/85 via-[#241B15]/25 to-transparent"></div>
+        <div class="absolute bottom-24 left-12 right-12 text-[#FAF6EE] max-w-lg space-y-2">
+            <span class="inline-block px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-[#FAF6EE]/15 backdrop-blur-md">
+                HUNIAN NYAMAN & TERTATA
+            </span>
+            <h2 class="text-2xl font-bold leading-snug">
+                Kamar siap huni dengan fasilitas lengkap dan bersih.
+            </h2>
+            <p class="text-xs sm:text-sm text-[#EAE0D5] leading-relaxed">
+                Lengkapi nomor telepon, NIK, dan foto KTP agar pengajuan sewa kamar dapat diproses dengan lancar.
+            </p>
+        </div>
     </div>
 
     <!-- POP-UP KONFIRMASI LOGOUT -->
     @if ($showLogoutModal)
         @teleport('body')
-            <div class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+            <div class="fixed inset-0 z-[9999] flex items-center justify-center p-4" role="dialog" aria-modal="true">
                 <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity"
                      wire:click="$set('showLogoutModal', false)"></div>
 
@@ -169,7 +188,7 @@
     <!-- POP-UP DATA BELUM LENGKAP -->
     @if ($showIncompleteModal)
         @teleport('body')
-            <div class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+            <div class="fixed inset-0 z-[9999] flex items-center justify-center p-4" role="dialog" aria-modal="true">
                 <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity"
                      wire:click="$set('showIncompleteModal', false)"></div>
 
@@ -195,4 +214,5 @@
         @endteleport
     @endif
 
+    <x-bottom-nav />
 </div>
