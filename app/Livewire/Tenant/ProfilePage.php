@@ -5,13 +5,9 @@ namespace App\Livewire\Tenant;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
-use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
-#[Layout('layouts.tms-public')]
-#[Title('Profil Penyewa — One2Kost')]
 class ProfilePage extends Component
 {
     use WithFileUploads;
@@ -25,6 +21,7 @@ class ProfilePage extends Component
     public ?string $existing_ktp_photo = null;
 
     public bool $showIncompleteModal = false;
+    public bool $showLogoutModal = false;
     public ?int $pendingBookingRoomId = null;
 
     public function mount(): void
@@ -108,7 +105,7 @@ class ProfilePage extends Component
         $this->showIncompleteModal = false;
 
         session()->forget(['incomplete_profile_popup', 'pending_booking_room_id']);
-        session()->flash('profile_success', 'Data profil berhasil disimpan dan sudah lengkap.');
+        session()->flash('profile_success', 'Data profil berhasil disimpan.');
     }
 
     public function render()
