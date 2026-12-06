@@ -1,5 +1,5 @@
 <div class="space-y-6">
-    <!-- Top Header & Search (Selaras dengan Manage pay$payments) -->
+    <!-- Top Header & Search -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-[#5C402C] tracking-tight">Invoices & Pembayaran</h2>
@@ -208,12 +208,12 @@
 
             <div class="relative z-10 min-h-screen flex items-center justify-center p-4">
                 <div class="w-full max-w-2xl rounded-2xl bg-[#FAF6EE] border border-[#E2D6C3] shadow-2xl overflow-hidden text-xs">
-                    <div class="px-6 py-4 bg-[#F3ECE0] border-b border-[#E2D6C3] flex items-center justify-between">
+                    <div class="px-6 py-4 bg-[#A67B5B] border-b border-[#E2D6C3] flex items-center justify-between">
                         <div>
-                            <h3 class="text-sm font-extrabold text-[#5C402C]">Verifikasi Pembayaran {{ $selectedPayment->booking->booking_code ?? '' }}</h3>
-                            <p class="text-[11px] text-[#8F6547]">Periksa kesesuaian bukti transfer dengan nominal tagihan</p>
+                            <h3 class="text-sm font-extrabold text-[#FAF6EE]">Verifikasi Pembayaran {{ $selectedPayment->booking->booking_code ?? '' }}</h3>
+                            <p class="text-[11px] text-[#FAF6EE]">Periksa kesesuaian bukti transfer dengan nominal tagihan</p>
                         </div>
-                        <button type="button" wire:click="$set('showVerifyModal', false)" class="text-[#8F6547] hover:text-[#5C402C] cursor-pointer">✕</button>
+                        <button type="button" wire:click="$set('showVerifyModal', false)" class="text-[#FAF6EE] hover:text-[#FAF6EE] cursor-pointer">✕</button>
                     </div>
 
                     <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">

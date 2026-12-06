@@ -10,14 +10,14 @@
             <div class="relative w-full sm:w-64">
                 <input type="text" wire:model.live.debounce.300ms="search"
                     placeholder="Cari bank, no. rek, atau pemilik..."
-                    class="w-full pl-9 pr-4 py-2 rounded-full bg-[#FAF6EE] border border-[#E2D6C3] text-xs text-[#5C402C] placeholder-[#9C785C] focus:outline-none focus:border-[#A67B5B]">
+                    class="w-full pl-9 pr-4 py-2 rounded-lg bg-[#FAF6EE] border border-[#E2D6C3] text-xs text-[#5C402C] placeholder-[#9C785C] focus:outline-none focus:border-[#A67B5B]">
                 <svg class="w-4 h-4 text-[#9C785C] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
             </div>
 
             <button type="button" wire:click="openCreateBankModal"
-                class="px-4 py-2 rounded-full bg-[#A67B5B] text-[#FAF6EE] hover:bg-[#8F6547] font-bold text-xs transition cursor-pointer shrink-0 text-center">
+                class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] hover:bg-[#8F6547] font-bold text-xs transition cursor-pointer shrink-0 text-center">
                 + Tambah Rekening
             </button>
         </div>
@@ -31,7 +31,7 @@
     @endif
 
     <!-- Card Tabel Rekening Bank -->
-    <div class="bg-[#FAF6EE] rounded-2xl border border-[#E2D6C3] overflow-hidden">
+    <div class="bg-[#FAF6EE] rounded-lg border border-[#E2D6C3] overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -163,13 +163,13 @@
             <div class="fixed inset-0 bg-[#2D231C]/50 backdrop-blur-xs transition-opacity" wire:click="$set('showBankModal', false)"></div>
 
             <div class="relative z-10 min-h-screen flex items-center justify-center p-4">
-                <div class="w-full max-w-md rounded-2xl bg-[#FAF6EE] border border-[#E2D6C3] shadow-2xl overflow-hidden text-xs">
-                    <div class="px-6 py-4 bg-[#F3ECE0] border-b border-[#E2D6C3] flex items-center justify-between">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-[#5C402C]">{{ $isBankEdit ? 'Edit Rekening Bank' : 'Tambah Rekening Bank' }}</h3>
-                            <p class="text-[11px] text-[#8F6547]">Rekening tujuan pembayaran sewa bagi penyewa</p>
+                <div class="w-full max-w-md rounded-2xl bg-[#FAF6EE] shadow-2xl overflow-hidden text-xs">
+                    <div class="px-6 py-4 bg-[#A67B5B] border-b border-[#E2D6C3] flex items-center justify-between">
+                        <div> 
+                            <h3 class="text-sm font-extrabold text-[#FAF6EE]/85">{{ $isBankEdit ? 'Edit Rekening Bank' : 'Tambah Rekening Bank' }}</h3>
+                            <p class="text-[11px] text-[#FAF6EE]">Rekening tujuan pembayaran sewa bagi penyewa</p>
                         </div>
-                        <button type="button" wire:click="$set('showBankModal', false)" class="text-[#8F6547] hover:text-[#5C402C] cursor-pointer">✕</button>
+                        <button type="button" wire:click="$set('showBankModal', false)" class="text-[#FAF6EE] hover:text-[#FAF6EE] cursor-pointer">✕</button>
                     </div>
 
                     <form wire:submit.prevent="saveBank" class="p-6 space-y-4">

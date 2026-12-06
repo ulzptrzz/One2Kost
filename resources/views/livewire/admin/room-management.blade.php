@@ -234,7 +234,7 @@
                     class="relative transform overflow-hidden rounded-xl bg-[#FAF6EE] text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
 
                     <div
-                        class="px-5 py-3.5 bg-gradient-to-r from-[#A67B5B] to-[#C29A78] text-[#FAF6EE] flex items-center justify-between">
+                        class="px-5 py-3.5 bg-[#A67B5B] text-[#FAF6EE] flex items-center justify-between">
                         <div>
                             <span class="text-[11px] font-bold text-[#FAF6EE]/85 uppercase">Detail Unit Kamar</span>
                             <h3 class="text-sm font-bold text-[#FAF6EE]">{{ $detailRoom->room_number }} —

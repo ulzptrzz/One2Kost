@@ -119,12 +119,12 @@
             <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity" wire:click="$set('showModal', false)"></div>
             <div class="flex min-h-full items-center justify-center p-4">
                 <div class="relative transform overflow-hidden rounded-xl bg-[#FAF6EE] text-left shadow-2xl transition-all sm:w-full sm:max-w-md">
-                    <div class="px-5 py-3.5 bg-gradient-to-r from-[#A67B5B] to-[#C29A78] text-[#FAF6EE] flex items-center justify-between">
+                    <div class="px-5 py-3.5 bg-[#A67B5B] text-[#FAF6EE] flex items-center justify-between">
                         <div>
                             <span class="text-[11px] font-bold text-[#FAF6EE]/85 uppercase">Master Tipe Kamar</span>
                             <h3 class="text-sm font-bold text-[#FAF6EE]">{{ $isEdit ? 'Edit Tipe Kamar' : 'Tambah Tipe Kamar Baru' }}</h3>
                         </div>
-                        <button wire:click="$set('showModal', false)" class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] cursor-pointer">✕</button>
+                        <button type="button" wire:click="$set('showModal', false)" class="text-[#FAF6EE] hover:text-[#FAF6EE] cursor-pointer">✕</button>
                     </div>
 
                     <form wire:submit.prevent="saveRoomType" class="p-5 space-y-4 text-xs">

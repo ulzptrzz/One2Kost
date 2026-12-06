@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Admin Dashboard' }} - One2Kost TMS</title>
+    <title>{{ $title ?? 'Admin Dashboard' }}</title>
 
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -45,7 +45,7 @@
         <div class="h-20 px-6 flex items-center justify-between border-b border-[#E8DEC9] bg-[#F3ECE0]/60">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
                 <div>
-                    <span class="text-lg font-extrabold text-[#5C402C] tracking-tight">Kost<span
+                    <span class="text-lg font-extrabold text-[#5C402C] tracking-tight">One<span
                             class="text-[#A67B5B]">2Kost</span></span>
                 </div>
             </a>

@@ -1,16 +1,45 @@
-<div class="space-y-5 pb-24">
+<div class="space-y-5 pb-24" x-data="{ showNoBookingModal: false }">
 
    <!-- HEADER BAR -->
     <div class="flex flex-row items-center justify-between gap-3">
         <div class="min-w-0">
             <h2 class="text-lg font-extrabold text-[#5C402C] tracking-tight">Laporan Kunjungan Tamu</h2>
         </div>
-        <button wire:click="openCreateModal"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer shrink-0">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Lapor Tamu
-        </button>
+
+        @if($hasBooking)
+            <button wire:click="openCreateModal"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Lapor Tamu
+            </button>
+        @else
+            <button type="button" @click="showNoBookingModal = true"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Lapor Tamu
+            </button>
+        @endif
     </div>
+
+    <!-- POP-UP ANDA BELUM MEMESAN KAMAR -->
+    @teleport('body')
+        <div x-show="showNoBookingModal" x-cloak
+             class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+            <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity" @click="showNoBookingModal = false"></div>
+            <div class="relative z-10 w-full max-w-sm rounded-xl bg-[#FAF6EE] p-5 text-center shadow-2xl space-y-3">
+                <div class="w-11 h-11 rounded-full bg-[#EFE4D4] text-[#5C402C] mx-auto flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <p class="text-sm font-bold text-[#5C402C]">Anda Belum Memesan Kamar</p>
+                <div class="pt-1">
+                    <button type="button" @click="showNoBookingModal = false"
+                        class="px-5 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endteleport
 
     @if(session()->has('success'))
         <div class="p-3.5 rounded-lg bg-[#EBF2E6] border border-[#C6D8BA] text-[#3F5E30] text-xs font-semibold flex items-center gap-2.5">
@@ -91,7 +120,7 @@
         </div>
     </div>
 
-    <!-- MODAL CREATE LAPORAN TAMU (GAYA ADMIN) -->
+    <!-- MODAL CREATE LAPORAN TAMU -->
     @if($showCreateModal)
         <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
             <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity" wire:click="$set('showCreateModal', false)"></div>
@@ -99,7 +128,7 @@
             <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
                 <div class="relative transform overflow-hidden rounded-xl bg-[#FAF6EE] text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
 
-                    <div class="px-5 py-3.5 bg-[#C29A78] text-[#FAF6EE] flex items-center justify-between">
+                    <div class="px-5 py-3.5 bg-[#A67B5B] text-[#FAF6EE] flex items-center justify-between">
                         <div>
                             <span class="text-[11px] font-bold text-[#FAF6EE]/85 uppercase">Ketertiban Kost</span>
                             <h3 class="text-sm font-bold text-[#FAF6EE]">Formulir Laporan Tamu Berkunjung</h3>

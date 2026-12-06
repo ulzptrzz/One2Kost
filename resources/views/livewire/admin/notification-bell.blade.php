@@ -15,10 +15,10 @@
         @endif
     </button>
 
-    <!-- Notification Dropdown Panel -->
+    <!-- Notification -->
     <div x-show="open" x-cloak class="absolute right-0 mt-3 w-80 sm:w-96 bg-[#FAF6EE] rounded-2xl shadow-xl border border-[#E2D6C3] overflow-hidden z-50">
         <!-- Header -->
-        <div class="px-5 py-3.5 bg-gradient-to-r from-[#A67B5B] to-[#C29A78] text-[#FAF6EE] flex items-center justify-between">
+        <div class="px-5 py-3.5 bg-[#A67B5B] text-[#FAF6EE] flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <span class="font-bold text-sm">Pusat Notifikasi Admin</span>
                 @if($totalNotifications > 0)

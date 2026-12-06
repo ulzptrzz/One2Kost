@@ -76,12 +76,18 @@ class GuestReportIndex extends Component
 
     public function render()
     {
+        $userId = auth()->id();
+
         $reports = GuestReport::with('room')
-            ->where('user_id', auth()->id())
+            ->where('user_id', $userId)
             ->latest()
             ->paginate(10);
 
-        return view('livewire.tenant.guest-report-index', compact('reports'))
+        $hasBooking = Booking::where('user_id', $userId)
+            ->whereNotIn('status', ['cancelled', 'rejected', 'expired'])
+            ->exists();
+
+        return view('livewire.tenant.guest-report-index', compact('reports', 'hasBooking'))
             ->layout('layouts.tms-tenant', ['title' => 'Laporan Kunjungan Tamu']);
     }
 }
