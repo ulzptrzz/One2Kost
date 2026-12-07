@@ -8,6 +8,7 @@ use App\Models\Room;
 use App\Models\RoomType;
 use App\Models\Slider;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
@@ -24,8 +25,8 @@ class LandingPage extends Component
     public ?Room $detailRoom = null;
 
     // Selected Room for booking
-    public $selectedRoom = null;
-    public $showBookingModal = false;
+    public ?int $selectedRoomId = null;
+    public bool $showBookingModal = false;
 
     // Booking form fields
     public $startDate = '';
@@ -52,14 +53,23 @@ class LandingPage extends Component
     public $createdBooking = null;
 
     protected $rules = [
-        'startDate' => 'required|date|after_or_equal:today',
+        'startDate' => 'required|date',
         'durationMonths' => 'required|integer|min:1|max:24',
         'paymentScheme' => 'required|in:full,dp',
     ];
 
+    public function getSelectedRoomProperty(): ?Room
+    {
+        if (!$this->selectedRoomId) {
+            return null;
+        }
+
+        return Room::with(['activeBooking', 'roomType'])->find($this->selectedRoomId);
+    }
+
     public function mount()
     {
-        $this->startDate = Carbon::today()->addDay()->toDateString();
+        $this->startDate = Carbon::now('Asia/Jakarta')->addDay()->toDateString();
     }
 
     protected function ensureProfileReadyForBooking($roomId): bool
@@ -72,12 +82,12 @@ class LandingPage extends Component
 
         $user = auth()->user();
 
-        if ($user->isAdmin()) {
+        if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
             session()->flash('booking_error', 'Akun Pengelola (Admin) tidak dapat melakukan booking kamar. Gunakan akun penyewa.');
             return false;
         }
 
-        if (!$user->hasCompleteProfile()) {
+        if (method_exists($user, 'hasCompleteProfile') && !$user->hasCompleteProfile()) {
             session()->flash('incomplete_profile_popup', true);
             session()->put('pending_booking_room_id', $roomId);
             $this->redirectRoute('tenant.profile', ['incomplete' => 1]);
@@ -132,25 +142,41 @@ class LandingPage extends Component
 
     public function openBookingModal($roomId)
     {
-        if (!$this->ensureProfileReadyForBooking($roomId)) {
-            return;
-        }
+        try {
+            if (!$this->ensureProfileReadyForBooking($roomId)) {
+                return;
+            }
 
-        $this->showRoomDetailModal = false;
-        $this->selectedRoom = Room::with(['activeBooking', 'roomType'])->findOrFail($roomId);
-        $this->showBookingModal = true;
-        $this->bookingSuccess = false;
-        $this->createdBooking = null;
-        $this->calculateSchedule();
+            $room = Room::with(['activeBooking', 'roomType'])->findOrFail($roomId);
+
+            $this->showRoomDetailModal = false;
+            $this->selectedRoomId = $room->id;
+            $this->showBookingModal = true;
+            $this->bookingSuccess = false;
+            $this->createdBooking = null;
+
+            if (!$this->startDate) {
+                $this->startDate = Carbon::now('Asia/Jakarta')->addDay()->toDateString();
+            }
+
+            $this->calculateSchedule();
+        } catch (\Throwable $e) {
+            Log::error('Gagal membuka modal booking: ' . $e->getMessage(), [
+                'room_id' => $roomId,
+                'user_id' => auth()->id(),
+            ]);
+            session()->flash('booking_error', 'Terjadi kendala saat memuat formulir sewa. Silakan coba lagi.');
+        }
     }
 
     public function closeBookingModal()
     {
         $this->showBookingModal = false;
-        $this->selectedRoom = null;
+        $this->selectedRoomId = null;
         $this->hasConflict = false;
         $this->isWaitingList = false;
         $this->bookingSuccess = false;
+        $this->createdBooking = null;
     }
 
     public function updatedStartDate()
@@ -175,34 +201,33 @@ class LandingPage extends Component
 
     public function calculateSchedule()
     {
-        if (!$this->selectedRoom || !$this->startDate) {
+        $room = $this->selectedRoom;
+        if (!$room || !$this->startDate) {
             return;
         }
 
         try {
-            $start = Carbon::parse($this->startDate);
+            $start = Carbon::parse($this->startDate)->startOfDay();
             $months = max(1, (int) $this->durationMonths);
             $end = $start->copy()->addMonths($months);
             $this->calculatedEndDate = $end->format('d M Y');
 
-            // Price calculation
-            if ($this->rentalType === 'annual' && $this->selectedRoom->annual_price) {
+            if ($this->rentalType === 'annual' && $room->annual_price) {
                 $years = ceil($months / 12);
-                $this->calculatedTotalPrice = (float) $this->selectedRoom->annual_price * $years;
+                $this->calculatedTotalPrice = (float) $room->annual_price * $years;
             } else {
-                $this->calculatedTotalPrice = (float) $this->selectedRoom->monthly_price * $months;
+                $this->calculatedTotalPrice = (float) $room->monthly_price * $months;
             }
 
             if ($this->paymentScheme === 'dp') {
-                $this->calculatedDpAmount = $this->calculatedTotalPrice * 0.5; // DP 50%
+                $this->calculatedDpAmount = $this->calculatedTotalPrice * 0.5;
                 $this->calculatedRemainingAmount = $this->calculatedTotalPrice - $this->calculatedDpAmount;
             } else {
                 $this->calculatedDpAmount = 0;
                 $this->calculatedRemainingAmount = 0;
             }
 
-            // Real-Time Schedule Overlap & Waiting List Check
-            $activeBooking = Booking::where('room_id', $this->selectedRoom->id)
+            $activeBooking = Booking::where('room_id', $room->id)
                 ->whereIn('status', ['active', 'dp_paid'])
                 ->orderBy('end_date', 'desc')
                 ->first();
@@ -212,66 +237,94 @@ class LandingPage extends Component
             $this->conflictMessage = '';
             $this->currentOccupantEndDate = '';
 
-            if ($activeBooking) {
-                $tenantEnd = Carbon::parse($activeBooking->end_date);
-                $this->currentOccupantEndDate = $tenantEnd->format('d F Y');
+            if ($activeBooking && $activeBooking->end_date) {
+                $tenantEnd = Carbon::parse($activeBooking->end_date)->startOfDay();
+                $this->currentOccupantEndDate = $tenantEnd->translatedFormat('d F Y');
 
                 if ($start->lte($tenantEnd)) {
                     $this->hasConflict = true;
-                    $this->conflictMessage = "PERINGATAN: Kamar {$this->selectedRoom->room_number} masih terisi oleh penghuni saat ini hingga tanggal {$this->currentOccupantEndDate}. Anda tidak dapat memilih tanggal sebelum atau pada periode tersebut. Silakan pilih tanggal mulai sewa setelah tanggal {$this->currentOccupantEndDate}.";
+                    $this->conflictMessage = "PERINGATAN: Kamar {$room->room_number} masih terisi oleh penghuni saat ini hingga tanggal {$this->currentOccupantEndDate}. Anda tidak dapat memilih tanggal sebelum atau pada periode tersebut. Silakan pilih tanggal mulai sewa setelah tanggal {$this->currentOccupantEndDate}.";
                 } else {
                     $this->isWaitingList = true;
-                    $this->waitingListExplanation = "PEMBERITAHUAN ANTRIAN: Kamar {$this->selectedRoom->room_number} sedang dihuni hingga {$this->currentOccupantEndDate}. Pengajuan sewa Anda mulai {$start->format('d M Y')} akan dicatat sebagai ANTRIAN (Waiting List) dengan status 'Menunggu Konfirmasi Penghuni Lama'. Pembayaran akan dibuka setelah penghuni lama mengonfirmasi pindah.";
+                    $this->waitingListExplanation = "PEMBERITAHUAN ANTRIAN: Kamar {$room->room_number} sedang dihuni hingga {$this->currentOccupantEndDate}. Pengajuan sewa Anda mulai {$start->format('d M Y')} akan dicatat sebagai ANTRIAN (Waiting List) dengan status 'Menunggu Konfirmasi Penghuni Lama'. Pembayaran akan dibuka setelah penghuni lama mengonfirmasi pindah.";
                 }
             }
-        } catch (\Exception $e) {
-            // Silently handle invalid date input
+        } catch (\Throwable $e) {
+            Log::warning('Gagal menghitung jadwal sewa: ' . $e->getMessage());
         }
     }
 
     public function submitBooking()
     {
-        $roomId = $this->selectedRoom?->id;
+        try {
+            $room = $this->selectedRoom;
+            $roomId = $room?->id;
 
-        if (!$this->ensureProfileReadyForBooking($roomId)) {
-            return;
+            if (!$roomId) {
+                session()->flash('booking_error', 'Kamar belum dipilih. Silakan tutup dan buka kembali formulir sewa.');
+                return;
+            }
+
+            if (!$this->ensureProfileReadyForBooking($roomId)) {
+                return;
+            }
+
+            $this->validate();
+
+            $todayWib = Carbon::now('Asia/Jakarta')->startOfDay();
+            $start = Carbon::parse($this->startDate)->startOfDay();
+
+            if ($start->lt($todayWib)) {
+                $this->addError('startDate', 'Tanggal mulai sewa tidak boleh sebelum hari ini.');
+                return;
+            }
+
+            $this->calculateSchedule();
+
+            if ($this->hasConflict) {
+                session()->flash('booking_error', $this->conflictMessage);
+                return;
+            }
+
+            $months = max(1, (int) $this->durationMonths);
+            $end = $start->copy()->addMonths($months);
+
+            $bookingCode = 'TMS-' . strtoupper(Str::random(3)) . '-' . rand(1000, 9999);
+            $initialStatus = $this->isWaitingList ? 'waiting_renewal_confirmation' : 'pending_payment';
+
+            $booking = Booking::create([
+                'booking_code' => $bookingCode,
+                'user_id' => auth()->id(),
+                'room_id' => $room->id,
+                'start_date' => $start->toDateString(),
+                'duration_months' => $months,
+                'end_date' => $end->toDateString(),
+                'rental_type' => $this->rentalType,
+                'total_price' => $this->calculatedTotalPrice,
+                'payment_scheme' => $this->paymentScheme,
+                'dp_amount' => $this->calculatedDpAmount,
+                'remaining_amount' => $this->calculatedRemainingAmount,
+                'status' => $initialStatus,
+                'renewal_status' => 'pending',
+                'notes' => $this->notes,
+            ]);
+
+            $this->createdBooking = $booking;
+            $this->bookingSuccess = true;
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('Error submitBooking di LandingPage: ' . $e->getMessage(), [
+                'room_id' => $this->selectedRoomId,
+                'user_id' => auth()->id(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            session()->flash(
+                'booking_error',
+                'Gagal menyimpan pengajuan sewa: ' . $e->getMessage()
+            );
         }
-
-        $this->validate();
-
-        $this->calculateSchedule();
-
-        if ($this->hasConflict) {
-            session()->flash('booking_error', $this->conflictMessage);
-            return;
-        }
-
-        $start = Carbon::parse($this->startDate);
-        $months = max(1, (int) $this->durationMonths);
-        $end = $start->copy()->addMonths($months);
-
-        $bookingCode = 'TMS-' . strtoupper(Str::random(3)) . '-' . rand(1000, 9999);
-        $initialStatus = $this->isWaitingList ? 'waiting_renewal_confirmation' : 'pending_payment';
-
-        $booking = Booking::create([
-            'booking_code' => $bookingCode,
-            'user_id' => auth()->id(),
-            'room_id' => $this->selectedRoom->id,
-            'start_date' => $start->toDateString(),
-            'duration_months' => $months,
-            'end_date' => $end->toDateString(),
-            'rental_type' => $this->rentalType,
-            'total_price' => $this->calculatedTotalPrice,
-            'payment_scheme' => $this->paymentScheme,
-            'dp_amount' => $this->calculatedDpAmount,
-            'remaining_amount' => $this->calculatedRemainingAmount,
-            'status' => $initialStatus,
-            'renewal_status' => 'pending',
-            'notes' => $this->notes,
-        ]);
-
-        $this->createdBooking = $booking;
-        $this->bookingSuccess = true;
     }
 
     public function render()

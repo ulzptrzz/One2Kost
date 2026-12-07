@@ -1,23 +1,106 @@
-<div class="bg-[#F5EFE6] text-[#2D231C] space-y-20 pb-24 sm:pb-16">
+@php
+    $hasExistingBooking = auth()->check() && \App\Models\Booking::where('user_id', auth()->id())
+        ->whereNotIn('status', ['cancelled', 'rejected', 'completed', 'expired'])
+        ->exists();
+@endphp
+
+<div class="bg-[#F5EFE6] text-[#2D231C] space-y-20 pb-24 sm:pb-16" x-data="{ showAlreadyBookedAlert: false }">
+
+    <!-- POP-UP PERINGATAN JIKA SUDAH MEMILIKI SEWA / PENGAJUAN AKTIF -->
+    @teleport('body')
+        <div x-show="showAlreadyBookedAlert" x-cloak
+             class="fixed inset-0 z-[9999] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+            <div class="fixed inset-0 bg-[#2D231C]/50 backdrop-blur-xs transition-opacity"
+                 @click="showAlreadyBookedAlert = false"></div>
+            <div class="relative z-10 w-full max-w-sm rounded-xl bg-[#FAF6EE] p-5 text-center shadow-2xl space-y-3">
+                <div class="w-11 h-11 rounded-full bg-[#EFE4D4] text-[#8F6547] mx-auto flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <p class="text-sm font-bold text-[#5C402C]">Anda Sudah Memiliki Sewa / Pengajuan Aktif</p>
+                <p class="text-xs text-[#6E5F53] leading-relaxed">
+                    Setiap penyewa hanya dapat menyewa 1 kamar. Selesaikan atau batalkan pengajuan/sewa yang sedang berjalan terlebih dahulu.
+                </p>
+                <div class="pt-1 flex items-center justify-center gap-2">
+                    <a href="{{ route('tenant.payments') }}"
+                        class="px-4 py-2 rounded-lg bg-[#F3ECE0] text-[#5C402C] font-semibold text-xs hover:bg-[#EFE4D4] transition">
+                        Cek Riwayat Sewa
+                    </a>
+                    <button type="button" @click="showAlreadyBookedAlert = false"
+                        class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endteleport
 
     <!-- HERO SECTION -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6" x-data="{
         currentSlide: 0,
         totalSlides: {{ count($sliders) > 0 ? count($sliders) : 1 }},
-        autoplay() {
+        pointerStartX: null,
+        isDragging: false,
+        autoplayTimer: null,
+        startAutoplay() {
+            this.stopAutoplay();
             if (this.totalSlides > 1) {
-                setInterval(() => { this.currentSlide = (this.currentSlide + 1) % this.totalSlides }, 6500)
+                this.autoplayTimer = setInterval(() => {
+                    this.currentSlide = (this.currentSlide + 1) % this.totalSlides;
+                }, 6500);
             }
+        },
+        stopAutoplay() {
+            if (this.autoplayTimer) {
+                clearInterval(this.autoplayTimer);
+                this.autoplayTimer = null;
+            }
+        },
+        nextSlide() {
+            if (this.totalSlides > 1) {
+                this.currentSlide = (this.currentSlide + 1) % this.totalSlides;
+            }
+        },
+        prevSlide() {
+            if (this.totalSlides > 1) {
+                this.currentSlide = (this.currentSlide - 1 + this.totalSlides) % this.totalSlides;
+            }
+        },
+        onPointerDown(e) {
+            if (this.totalSlides <= 1) return;
+            this.pointerStartX = e.clientX;
+            this.isDragging = true;
+            this.stopAutoplay();
+        },
+        onPointerUp(e) {
+            if (!this.isDragging || this.pointerStartX === null) return;
+            const deltaX = this.pointerStartX - e.clientX;
+            if (Math.abs(deltaX) > 40) {
+                deltaX > 0 ? this.nextSlide() : this.prevSlide();
+            }
+            this.pointerStartX = null;
+            this.isDragging = false;
+            this.startAutoplay();
+        },
+        onPointerCancel() {
+            this.pointerStartX = null;
+            this.isDragging = false;
+            this.startAutoplay();
         }
-    }" x-init="autoplay()">
+    }" x-init="startAutoplay()">
 
-        <div class="relative rounded-2xl overflow-hidden min-h-[470px] sm:min-h-[540px] flex items-end">
+        <div @pointerdown="onPointerDown($event)" @pointerup="onPointerUp($event)"
+            @pointercancel="onPointerCancel()"
+            :class="totalSlides > 1 ? (isDragging ? 'cursor-grabbing select-none' : 'cursor-grab select-none') : ''"
+            class="relative rounded-2xl overflow-hidden min-h-[470px] sm:min-h-[540px] flex items-end touch-pan-y">
             @forelse($sliders as $index => $slider)
                 <div x-show="currentSlide === {{ $index }}" x-transition:enter="transition ease-out duration-500"
                     x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="w-full h-full">
 
                     <img src="{{ $slider->image_url }}" alt="{{ $slider->title ?? 'Foto Area Kost' }}"
-                        class="absolute inset-0 w-full h-full object-cover">
+                        draggable="false" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
                     <div class="absolute inset-0 bg-gradient-to-t from-[#241B15]/90 via-[#241B15]/35 to-transparent">
                     </div>
 
@@ -71,12 +154,13 @@
             @endforelse
 
             @if (count($sliders) > 1)
-                <div class="absolute bottom-6 right-6 sm:right-12 z-30 flex items-center gap-2">
+                <div class="absolute bottom-6 right-6 sm:right-12 z-30 flex items-center gap-2"
+                    @pointerdown.stop>
                     @foreach ($sliders as $index => $slider)
-                        <button @click="currentSlide = {{ $index }}"
+                        <button type="button" @click="currentSlide = {{ $index }}; startAutoplay()"
                             :class="currentSlide === {{ $index }} ? 'w-6 bg-[#FAF6EE]' :
                                 'w-2 bg-[#FAF6EE]/45 hover:bg-[#FAF6EE]/80'"
-                            class="h-1.5 rounded-full transition-all duration-300"></button>
+                            class="h-1.5 rounded-full transition-all duration-300 cursor-pointer"></button>
                     @endforeach
                 </div>
             @endif
@@ -181,10 +265,9 @@
                             </div>
                         </div>
 
-                        <!-- BODY CARD KAMAR (Lebih terstruktur & mudah dibaca) -->
+                        <!-- BODY CARD KAMAR -->
                         <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
                             <div class="space-y-2.5">
-                                <!-- Baris Nomor Kamar & Luas -->
                                 <div class="flex items-center justify-between gap-2">
                                     <span
                                         class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#EFE4D4] text-[#8F6547]">
@@ -197,18 +280,15 @@
                                     @endif
                                 </div>
 
-                                <!-- Judul Kamar -->
                                 <h3 class="text-lg font-extrabold text-[#2D231C] leading-snug">
                                     {{ $room->name }}
                                 </h3>
 
-                                <!-- Deskripsi Singkat -->
                                 <p class="text-xs sm:text-sm text-[#6E5F53] line-clamp-2 leading-relaxed">
                                     {{ $room->description }}
                                 </p>
                             </div>
 
-                            <!-- Bagian Harga & Tombol Aksi -->
                             <div class="pt-3.5 border-t border-[#EFE4D4] space-y-3.5">
                                 <div class="bg-[#F3ECE0]/75 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
                                     <div>
@@ -227,13 +307,20 @@
                                     @endif
                                 </div>
 
-                                <!-- Tombol Aksi -->
                                 <div class="flex items-center gap-2">
-                                    <button type="button" wire:click="openBookingModal({{ $room->id }})"
-                                        class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer whitespace-nowrap
-                                            {{ $room->status === 'available' ? 'bg-[#A67B5B] text-[#FAF6EE] hover:bg-[#8F6547]' : 'bg-[#EFE4D4] text-[#8F6547] hover:bg-[#E4D5C0]' }}">
-                                        {{ $room->status === 'available' ? 'Ajukan Sewa Kamar' : 'Cek Jadwal & Antri' }}
-                                    </button>
+                                    @if ($hasExistingBooking)
+                                        <button type="button" @click="showAlreadyBookedAlert = true"
+                                            class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm bg-[#EFE4D4] text-[#8F6547] hover:bg-[#E4D5C0] transition cursor-pointer whitespace-nowrap">
+                                            Sudah Ada Sewa Aktif
+                                        </button>
+                                    @else
+                                        <button type="button" wire:click="openBookingModal({{ $room->id }})"
+                                            class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer whitespace-nowrap
+                                                {{ $room->status === 'available' ? 'bg-[#A67B5B] text-[#FAF6EE] hover:bg-[#8F6547]' : 'bg-[#EFE4D4] text-[#8F6547] hover:bg-[#E4D5C0]' }}">
+                                            {{ $room->status === 'available' ? 'Ajukan Sewa Kamar' : 'Cek Jadwal & Antri' }}
+                                        </button>
+                                    @endif
+
                                     <button type="button" wire:click="openRoomDetailModal({{ $room->id }})"
                                         class="px-3.5 py-2.5 rounded-full bg-[#F3ECE0] text-[#5C402C] hover:bg-[#EFE4D4] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
                                         title="Lihat Detail Kamar">
@@ -255,21 +342,18 @@
         @endif
     </section>
 
-    <!-- POP-UP MODAL DETAIL KAMAR (PAS DI TENGAH, ISI TETAP SAMA) -->
+    <!-- POP-UP MODAL DETAIL KAMAR -->
     @if ($showRoomDetailModal && $detailRoom)
         @php $detailImages = $detailRoom->all_images_urls; @endphp
         @teleport('body')
             <div class="fixed inset-0 z-[9999] flex items-center justify-center p-4" role="dialog" aria-modal="true">
 
-                <!-- Backdrop Blur Penuh -->
                 <div class="fixed inset-0 bg-[#2D231C]/50 backdrop-blur-sm transition-opacity"
                     wire:click="closeRoomDetailModal"></div>
 
-                <!-- Kotak Modal Tengah -->
                 <div
                     class="relative z-10 w-full max-w-lg max-h-[85dvh] flex flex-col rounded-2xl bg-[#FAF6EE] shadow-2xl overflow-hidden text-left">
 
-                    <!-- 1. GAMBAR SLIDER -->
                     <div x-data="{
                         active: 0,
                         images: @js($detailImages),
@@ -285,7 +369,6 @@
                                 class="w-full h-full object-cover transition-opacity duration-300">
                         </template>
 
-                        <!-- Gradient halus atas & bawah -->
                         <div
                             class="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/35 to-transparent pointer-events-none">
                         </div>
@@ -293,7 +376,6 @@
                             class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/40 to-transparent pointer-events-none">
                         </div>
 
-                        <!-- Badge Tipe -->
                         <div class="absolute top-4 left-4 z-10 flex items-center gap-2">
                             <span
                                 class="px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#2D231C]/40 backdrop-blur-md text-[#FAF6EE]">
@@ -317,7 +399,6 @@
                             @endif
                         </div>
 
-                        <!-- Tombol Close (Kanan Atas) -->
                         <button type="button" wire:click="closeRoomDetailModal"
                             class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-[#2D231C]/35 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/55 flex items-center justify-center transition cursor-pointer"
                             title="Tutup">
@@ -327,7 +408,6 @@
                             </svg>
                         </button>
 
-                        <!-- Panah Kiri / Kanan -->
                         <button type="button" x-show="images.length > 1" x-on:click="prev()"
                             class="absolute left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#2D231C]/35 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/55 flex items-center justify-center cursor-pointer transition">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -343,7 +423,6 @@
                             </svg>
                         </button>
 
-                        <!-- Counter & Dots Bawah -->
                         <div x-show="images.length > 1"
                             class="absolute bottom-2.5 inset-x-3.5 z-10 flex items-center justify-between">
                             <span
@@ -360,7 +439,6 @@
                         </div>
                     </div>
 
-                    <!-- 2. KONTEN DETAIL -->
                     <div
                         class="p-5 space-y-4 overflow-y-auto flex-1 text-xs
                             [&::-webkit-scrollbar]:w-1.5
@@ -432,16 +510,22 @@
                         </div>
                     </div>
 
-                    <!-- 3. FOOTER AKSI -->
                     <div class="px-5 py-3.5 bg-[#F3ECE0]/70 flex items-center justify-end gap-2.5 shrink-0">
                         <button type="button" wire:click="closeRoomDetailModal"
                             class="px-4 py-2 rounded-full bg-[#EFE4D4] text-[#5C402C] font-semibold text-xs hover:bg-[#E2D6C3] transition cursor-pointer">
                             Tutup
                         </button>
-                        <button type="button" wire:click="bookFromDetail({{ $detailRoom->id }})"
-                            class="px-5 py-2 rounded-full bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer">
-                            {{ $detailRoom->status === 'available' ? 'Ajukan Sewa' : 'Antri Sewa Kamar' }}
-                        </button>
+                        @if ($hasExistingBooking)
+                            <button type="button" wire:click="closeRoomDetailModal" @click="showAlreadyBookedAlert = true"
+                                class="px-5 py-2 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs hover:bg-[#E2D6C3] transition cursor-pointer">
+                                Sudah Ada Sewa Aktif
+                            </button>
+                        @else
+                            <button type="button" wire:click="bookFromDetail({{ $detailRoom->id }})"
+                                class="px-5 py-2 rounded-full bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer">
+                                {{ $detailRoom->status === 'available' ? 'Ajukan Sewa' : 'Antri Sewa Kamar' }}
+                            </button>
+                        @endif
                     </div>
 
                 </div>
@@ -449,26 +533,51 @@
         @endteleport
     @endif
 
-    <!-- Modal Pengajuan Sewa (PAS DI TENGAH, ISI TETAP SAMA) -->
-   <!-- Modal Pengajuan Sewa (WARNA SAMA DENGAN ADMIN) -->
-    @if ($showBookingModal && $selectedRoom)
+    <!-- Modal Pengajuan Sewa -->
+    @php $bookingRoom = $this->selectedRoom; @endphp
+    @if ($showBookingModal && $bookingRoom)
         @teleport('body')
-            <div class="fixed inset-0 z-[9999] flex items-center justify-center p-4" aria-labelledby="modal-title" role="dialog"
-                aria-modal="true">
+            <div x-data="{
+                showConflictPopup: @js((bool) $hasConflict),
+                showWaitingPopup: @js((bool) ($isWaitingList && !$hasConflict)),
+                lastConflict: @js((bool) $hasConflict),
+                lastWaiting: @js((bool) ($isWaitingList && !$hasConflict)),
+                init() {
+                    this.$watch('$wire.hasConflict', (val) => {
+                        if (val && !this.lastConflict) {
+                            this.showConflictPopup = true;
+                            this.showWaitingPopup = false;
+                        } else if (!val) {
+                            this.showConflictPopup = false;
+                        }
+                        this.lastConflict = val;
+                    });
+                    this.$watch('$wire.isWaitingList', (val) => {
+                        const waitingActive = Boolean(val && !this.$wire.hasConflict);
+                        if (waitingActive && !this.lastWaiting) {
+                            this.showWaitingPopup = true;
+                            this.showConflictPopup = false;
+                        } else if (!waitingActive) {
+                            this.showWaitingPopup = false;
+                        }
+                        this.lastWaiting = waitingActive;
+                    });
+                }
+            }" class="fixed inset-0 z-[9999] flex items-center justify-center p-4" aria-labelledby="modal-title"
+                role="dialog" aria-modal="true">
                 <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity"
                     wire:click="closeBookingModal"></div>
 
                 <div
                     class="relative z-10 w-full max-w-2xl max-h-[85dvh] flex flex-col transform overflow-hidden rounded-xl bg-[#FAF6EE] text-left shadow-2xl transition-all">
 
-                    <!-- Header Modal Warna Admin (#C29A78) -->
                     <div class="px-5 py-3.5 bg-[#C29A78] text-[#FAF6EE] flex items-center justify-between gap-3 shrink-0">
                         <div class="min-w-0">
                             <span class="text-[11px] font-bold text-[#FAF6EE]/85 uppercase tracking-wider block">
                                 Pengajuan Sewa Kamar
                             </span>
                             <h3 class="text-sm sm:text-base font-bold text-[#FAF6EE] truncate">
-                                {{ $selectedRoom->name }} — Kamar {{ $selectedRoom->room_number }}
+                                {{ $bookingRoom->name }} — Kamar {{ $bookingRoom->room_number }}
                             </h3>
                         </div>
                         <button type="button" wire:click="closeBookingModal"
@@ -480,7 +589,6 @@
                         </button>
                     </div>
 
-                    <!-- Body Modal -->
                     <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1 text-xs">
                         @if (session()->has('booking_error'))
                             <div class="p-3.5 rounded-lg bg-[#F9E6E2] border border-[#E0B5AC] text-[#9E4735] text-xs font-semibold">
@@ -502,14 +610,14 @@
                                     @else
                                         Kode booking Anda adalah <span
                                             class="font-mono font-bold text-[#5C402C] bg-[#EFE4D4] px-2.5 py-0.5 rounded-md">{{ $createdBooking->booking_code }}</span>.
-                                        Silakan lanjutkan pembayaran melalui halaman tagihan penyewa.
+                                        Silakan lanjutkan pembayaran melalui halaman pembayaran.
                                     @endif
                                 </p>
 
                                 <div class="p-4 rounded-lg bg-[#F3ECE0] border border-[#E2D6C3] text-xs space-y-2">
                                     <div class="flex justify-between"><span class="text-[#8F6547]">Kamar</span>
-                                        <strong class="text-[#5C402C]">{{ $selectedRoom->room_number }}
-                                            ({{ $selectedRoom->room_type }})</strong>
+                                        <strong class="text-[#5C402C]">{{ $bookingRoom->room_number }}
+                                            ({{ $bookingRoom->room_type }})</strong>
                                     </div>
                                     <div class="flex justify-between"><span class="text-[#8F6547]">Periode Sewa</span>
                                         <strong
@@ -527,13 +635,13 @@
                                 </div>
 
                                 <div class="pt-3 border-t border-[#E8DEC9] flex flex-col sm:flex-row gap-2.5">
-                                    <a href="{{ route('tenant.dashboard') }}"
-                                        class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs text-center hover:bg-[#8F6547] transition">
-                                        Ke Dashboard Penyewa
-                                    </a>
                                     <a href="{{ route('tenant.payments') }}"
+                                        class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs text-center hover:bg-[#8F6547] transition">
+                                        Lanjut ke Pembayaran
+                                    </a>
+                                    <a href="{{ route('tenant.dashboard') }}"
                                         class="px-4 py-2 rounded-lg bg-[#F3ECE0] text-[#5C402C] font-semibold text-xs text-center hover:bg-[#EFE4D4] transition">
-                                        Upload Bukti Transfer
+                                        Ke Dashboard Penyewa
                                     </a>
                                 </div>
                             </div>
@@ -566,27 +674,87 @@
                                 </div>
                             </div>
 
-                            @if ($hasConflict)
-                                <div class="p-3.5 rounded-lg bg-[#F9E6E2] border border-[#E0B5AC] text-[#9E4735] space-y-1">
-                                    <p class="font-bold text-xs">Jadwal Kamar Tidak Tersedia di Tanggal Ini</p>
-                                    <p class="text-xs leading-relaxed">{{ $conflictMessage }}</p>
-                                    <p class="text-[11px] font-semibold pt-1">
-                                        Pilih tanggal mulai setelah <strong>{{ $currentOccupantEndDate }}</strong>
-                                        untuk masuk ke daftar antrian kamar ini.
-                                    </p>
+                            <!-- POP-UP BENTROK TANGGAL PENYEWA LAMA -->
+                            <div x-show="showConflictPopup && @js((bool) $hasConflict)" x-cloak
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 scale-95"
+                                x-transition:enter-end="opacity-100 scale-100"
+                                x-transition:leave="transition ease-in duration-150"
+                                x-transition:leave-start="opacity-100 scale-100"
+                                x-transition:leave-end="opacity-0 scale-95"
+                                class="fixed inset-0 z-[10000] flex items-center justify-center p-4" role="alertdialog"
+                                aria-modal="true">
+                                <div class="fixed inset-0 bg-[#2D231C]/50 backdrop-blur-2xs"
+                                    @click="showConflictPopup = false"></div>
+                                <div
+                                    class="relative z-10 w-full max-w-md rounded-xl bg-[#FAF6EE] border border-[#E0B5AC] shadow-2xl overflow-hidden text-left">
+                                    <div class="px-4 py-3 bg-[#9E4735] text-[#FAF6EE] flex items-center justify-between gap-2">
+                                        <span class="font-bold text-xs uppercase tracking-wider">Jadwal Kamar Bentrok</span>
+                                        <button type="button" @click="showConflictPopup = false"
+                                            class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] p-0.5 cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="p-4 space-y-2.5 text-xs text-[#5C402C]">
+                                        <p class="font-bold text-sm text-[#9E4735]">Jadwal Kamar Tidak Tersedia di Tanggal Ini</p>
+                                        <p class="leading-relaxed text-[#6E5F53]">{{ $conflictMessage }}</p>
+                                        <p class="text-[11px] font-semibold text-[#5C402C] pt-1">
+                                            Pilih tanggal mulai setelah <strong>{{ $currentOccupantEndDate }}</strong>
+                                            untuk masuk ke daftar antrian kamar ini.
+                                        </p>
+                                        <div class="pt-3 border-t border-[#E8DEC9] flex justify-end">
+                                            <button type="button" @click="showConflictPopup = false"
+                                                class="px-4 py-1.5 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer">
+                                                Mengerti
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
-                            @endif
+                            </div>
 
-                            @if ($isWaitingList && !$hasConflict)
-                                <div class="p-3.5 rounded-lg bg-[#F7ECD9] border border-[#E3C898] text-[#8A5A19] space-y-1">
-                                    <p class="font-bold text-xs">Masuk Daftar Tunggu (Waiting List)</p>
-                                    <p class="text-xs leading-relaxed">{{ $waitingListExplanation }}</p>
-                                    <p class="text-[11px] opacity-90">
-                                        Tagihan belum perlu dibayar sebelum penghuni sebelumnya mengonfirmasi
-                                        kepindahan.
-                                    </p>
+                            <!-- POP-UP MASUK DAFTAR TUNGGU (WAITING LIST) -->
+                            <div x-show="showWaitingPopup && @js((bool) ($isWaitingList && !$hasConflict))" x-cloak
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 scale-95"
+                                x-transition:enter-end="opacity-100 scale-100"
+                                x-transition:leave="transition ease-in duration-150"
+                                x-transition:leave-start="opacity-100 scale-100"
+                                x-transition:leave-end="opacity-0 scale-95"
+                                class="fixed inset-0 z-[10000] flex items-center justify-center p-4" role="alertdialog"
+                                aria-modal="true">
+                                <div class="fixed inset-0 bg-[#2D231C]/50 backdrop-blur-2xs"
+                                    @click="showWaitingPopup = false"></div>
+                                <div
+                                    class="relative z-10 w-full max-w-md rounded-xl bg-[#FAF6EE] border border-[#E3C898] shadow-2xl overflow-hidden text-left">
+                                    <div class="px-4 py-3 bg-[#B8845A] text-[#FAF6EE] flex items-center justify-between gap-2">
+                                        <span class="font-bold text-xs uppercase tracking-wider">Informasi Daftar Tunggu</span>
+                                        <button type="button" @click="showWaitingPopup = false"
+                                            class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] p-0.5 cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="p-4 space-y-2.5 text-xs text-[#5C402C]">
+                                        <p class="font-bold text-sm text-[#8A5A19]">Masuk Daftar Tunggu (Waiting List)</p>
+                                        <p class="leading-relaxed text-[#6E5F53]">{{ $waitingListExplanation }}</p>
+                                        <p class="text-[11px] text-[#8A5A19]">
+                                            Tagihan belum perlu dibayar sebelum penghuni sebelumnya mengonfirmasi
+                                            kepindahan.
+                                        </p>
+                                        <div class="pt-3 border-t border-[#E8DEC9] flex justify-end">
+                                            <button type="button" @click="showWaitingPopup = false"
+                                                class="px-4 py-1.5 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer">
+                                                Mengerti
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
-                            @endif
+                            </div>
 
                             <div>
                                 <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1.5">Skema Pembayaran</label>

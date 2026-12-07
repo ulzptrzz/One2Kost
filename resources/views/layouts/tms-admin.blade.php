@@ -32,7 +32,7 @@
 
 <body
     class="h-full flex overflow-hidden bg-[#F5EFE6] text-[#5C402C] antialiased selection:bg-[#A67B5B] selection:text-[#FAF6EE]"
-    x-data="{ sidebarOpen: false }">
+    x-data="{ sidebarOpen: false, showLogoutModal: false }">
 
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false"
@@ -289,10 +289,7 @@
                 <div class="relative" x-data="miniCalendar()" @click.outside="openCal = false">
                     <button type="button" @click="openCal = !openCal"
                         class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F3ECE0] hover:bg-[#EFE4D4] border border-[#E2D6C3] text-xs font-semibold text-[#5C402C] transition cursor-pointer">
-                        <svg class="w-4 h-4 text-[#A67B5B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
+
                         <span x-text="selectedLabel"></span>
                     </button>
 
@@ -360,7 +357,7 @@
                     </div>
                 </div>
 
-                <!-- Account Avatar (Huruf 'A' saja di sebelah kanan kalender) -->
+                <!-- Account Avatar -->
                 <div class="relative" x-data="{ openAccount: false }" @click.outside="openAccount = false">
                     <button type="button" @click="openAccount = !openAccount"
                         class="w-9 h-9 rounded-full bg-[#A67B5B] hover:bg-[#8F6547] text-[#FAF6EE] font-extrabold flex items-center justify-center text-sm shadow-xs transition cursor-pointer">
@@ -376,21 +373,47 @@
                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                         x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
                         class="absolute right-0 mt-2 w-36 rounded-xl bg-[#FAF6EE] border border-[#E2D6C3] shadow-lg p-1.5 z-50">
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit"
-                                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold text-[#9E4735] hover:bg-[#F9E6E2] transition cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                </svg>
-                                <span>Keluar</span>
-                            </button>
-                        </form>
+                        <button type="button"
+                            @click="openAccount = false; showLogoutModal = true"
+                            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold text-[#9E4735] hover:bg-[#F9E6E2] transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                            <span>Keluar</span>
+                        </button>
                     </div>
                 </div>
             </div>
         </header>
+
+        <!-- Pop-up Konfirmasi Logout -->
+        @teleport('body')
+            <div x-show="showLogoutModal" x-cloak
+                class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+                <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity" @click="showLogoutModal = false"></div>
+                <div class="relative z-10 w-full max-w-sm rounded-xl bg-[#FAF6EE] border border-[#E2D6C3] p-5 text-center shadow-2xl space-y-4">
+                    <div class="w-11 h-11 rounded-full bg-[#F9E6E2] text-[#9E4735] mx-auto flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                    </div>
+                    <p class="text-sm font-bold text-[#5C402C]">Apakah yakin anda ingin keluar</p>
+                    <form method="POST" action="{{ route('logout') }}" class="pt-1 flex items-center justify-center gap-3">
+                        @csrf
+                        <button type="submit"
+                            class="px-5 py-2 rounded-lg bg-[#9E4735] text-[#FAF6EE] font-bold text-xs hover:bg-[#823828] transition cursor-pointer">
+                            Ya
+                        </button>
+                        <button type="button" @click="showLogoutModal = false"
+                            class="px-5 py-2 rounded-lg bg-[#F3ECE0] border border-[#DDD0BC] text-[#5C402C] font-bold text-xs hover:bg-[#EFE4D4] transition cursor-pointer">
+                            Tidak
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endteleport
 
         <!-- Main Body Content -->
         <main

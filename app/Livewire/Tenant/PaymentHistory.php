@@ -15,9 +15,14 @@ class PaymentHistory extends Component
 {
     use WithFileUploads, WithPagination;
 
-    // Modal state
+    // Modal upload state
     public $showUploadModal = false;
     public $selectedBookingId = null;
+
+    // Modal cancel state
+    public $showCancelModal = false;
+    public $cancellingBookingId = null;
+    public $cancelReason = '';
 
     // Form fields
     public $bankAccountId = '';
@@ -158,11 +163,75 @@ class PaymentHistory extends Component
         session()->flash('success', 'Bukti pembayaran berhasil diunggah! Status pembayaran kini "Menunggu Verifikasi" dari Pengelola Kost.');
     }
 
+    public function openCancelModal($bookingId)
+    {
+        $booking = Booking::where('id', $bookingId)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        $this->cancellingBookingId = $booking->id;
+        $this->cancelReason = '';
+        $this->resetErrorBag('cancelReason');
+        $this->showCancelModal = true;
+    }
+
+    public function closeCancelModal()
+    {
+        $this->showCancelModal = false;
+        $this->cancellingBookingId = null;
+        $this->cancelReason = '';
+        $this->resetErrorBag('cancelReason');
+    }
+
+    public function cancelBooking()
+    {
+        $this->validate([
+            'cancelReason' => 'required|string|min:3|max:500',
+        ], [
+            'cancelReason.required' => 'Alasan batal memesan wajib diisi.',
+            'cancelReason.min' => 'Alasan batal memesan minimal 3 karakter.',
+        ]);
+
+        $booking = Booking::where('id', $this->cancellingBookingId)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        $booking->update([
+            'status' => 'cancelled',
+            'cancel_reason' => trim($this->cancelReason),
+            'cancelled_at' => Carbon::now(),
+        ]);
+
+        // Jika kamar tidak memiliki booking aktif/antrian lain, kembalikan status kamar ke available
+        if ($booking->room) {
+            $hasOtherActiveBooking = Booking::where('room_id', $booking->room_id)
+                ->where('id', '!=', $booking->id)
+                ->whereNotIn('status', ['cancelled', 'rejected', 'completed', 'expired'])
+                ->exists();
+
+            if (! $hasOtherActiveBooking) {
+                $booking->room->update(['status' => 'available']);
+            }
+        }
+
+        $this->closeCancelModal();
+        session()->flash('success', 'Pemesanan kamar berhasil dibatalkan.');
+    }
+
     public function confirmRenewal($bookingId, $status)
     {
         $booking = Booking::where('id', $bookingId)
             ->where('user_id', auth()->id())
             ->firstOrFail();
+
+        $daysRemaining = $booking->end_date
+            ? Carbon::today()->startOfDay()->diffInDays($booking->end_date->copy()->startOfDay(), false)
+            : null;
+
+        if (is_null($daysRemaining) || $daysRemaining > 14 || $daysRemaining < 0) {
+            session()->flash('renewal_message', 'Konfirmasi rencana sewa mendatang hanya tersedia saat sisa masa sewa maksimal 2 minggu (14 hari).');
+            return;
+        }
 
         if (in_array($status, ['renewing', 'moving_out'])) {
             $booking->update(['renewal_status' => $status]);

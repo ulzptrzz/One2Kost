@@ -75,15 +75,12 @@
                     </button>
                 </div>
 
-                <!-- Kalender Dropdown (Nama hari di HP, tanggal lengkap di layar sm+) -->
+                <!-- Kalender Dropdown -->
                 <div class="relative shrink-0" x-data="miniCalendar()" @click.outside="openCal = false">
                     <button type="button" @click="openCal = !openCal"
                         aria-label="Pilih tanggal"
                         class="flex items-center justify-center gap-1.5 h-9 sm:h-auto px-2.5 sm:px-3.5 sm:py-2 rounded-2xl bg-[#F3ECE0] hover:bg-[#EFE4D4] border border-[#DDD0BC] text-xs font-semibold text-[#5C402C] transition cursor-pointer whitespace-nowrap">
-                        <svg class="w-4 h-4 text-[#A67B5B] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
+                        
                         <span class="sm:hidden font-bold" x-text="dayNameLabel"></span>
                         <span class="hidden sm:inline" x-text="selectedLabel"></span>
                     </button>

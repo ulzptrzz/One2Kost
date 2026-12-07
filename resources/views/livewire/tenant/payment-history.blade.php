@@ -1,6 +1,6 @@
 <div class="space-y-5 pb-24" x-data="{ showAlreadyPaidModal: false, showNoBookingModal: false }">
 
-  <!-- HEADER BAR -->
+    <!-- HEADER BAR -->
     <div class="flex flex-row items-center justify-between gap-3">
         <div class="min-w-0">
             <h2 class="text-lg font-extrabold text-[#5C402C] tracking-tight">Riwayat Sewa</h2>
@@ -111,6 +111,13 @@
 
         <div class="p-5">
             @if($activeBooking)
+                @php
+                    $daysRemaining = $activeBooking->end_date
+                        ? \Carbon\Carbon::today()->startOfDay()->diffInDays($activeBooking->end_date->copy()->startOfDay(), false)
+                        : null;
+                    $canConfirmRenewal = !is_null($daysRemaining) && $daysRemaining <= 14 && $daysRemaining >= 0;
+                @endphp
+
                 <div class="flex flex-col sm:flex-row gap-5">
                     <div class="w-full sm:w-44 h-32 rounded-lg overflow-hidden bg-[#EFE4D4] shrink-0 relative border border-[#E2D6C3]">
                         <img src="{{ $activeBooking->room->main_image_url }}" alt="Kamar" class="w-full h-full object-cover">
@@ -146,34 +153,36 @@
                     </div>
                 </div>
 
-                <!-- Konfirmasi Perpanjangan Sewa -->
-                <div class="mt-4 bg-[#F3ECE0] border border-[#E2D6C3] rounded-lg p-3.5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs font-bold text-[#5C402C]">Status Rencana Sewa Mendatang:</p>
-                            <div class="flex flex-wrap items-center gap-2 mt-1">
-                                <span class="px-2.5 py-0.5 rounded text-[11px] font-bold
-                                    {{ $activeBooking->renewal_status === 'renewing' ? 'bg-[#EBF2E6] text-[#3F5E30] border border-[#C6D8BA]' : ($activeBooking->renewal_status === 'moving_out' ? 'bg-[#F9E6E2] text-[#9E4735] border border-[#E0B5AC]' : 'bg-[#EFE4D4] text-[#5C402C] border border-[#DDD0BC]') }}">
-                                    {{ $activeBooking->renewal_status_label }}
-                                </span>
-                                <span class="text-[11px] text-[#8F6547]">(Membantu penentuan antrian calon penghuni baru)</span>
+                @if($canConfirmRenewal)
+                    <!-- Konfirmasi Perpanjangan Sewa (Muncul saat sisa masa sewa <= 2 minggu / 14 hari) -->
+                    <div class="mt-4 bg-[#F3ECE0] border border-[#E2D6C3] rounded-lg p-3.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold text-[#5C402C]">Status Rencana Sewa Mendatang:</p>
+                                <div class="flex flex-wrap items-center gap-2 mt-1">
+                                    <span class="px-2.5 py-0.5 rounded text-[11px] font-bold
+                                        {{ $activeBooking->renewal_status === 'renewing' ? 'bg-[#EBF2E6] text-[#3F5E30] border border-[#C6D8BA]' : ($activeBooking->renewal_status === 'moving_out' ? 'bg-[#F9E6E2] text-[#9E4735] border border-[#E0B5AC]' : 'bg-[#EFE4D4] text-[#5C402C] border border-[#DDD0BC]') }}">
+                                        {{ $activeBooking->renewal_status_label }}
+                                    </span>
+                                    <span class="text-[11px] text-[#8F6547]">(Membantu penentuan antrian calon penghuni baru)</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button wire:click="confirmRenewal({{ $activeBooking->id }}, 'renewing')"
+                                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer {{ $activeBooking->renewal_status === 'renewing' ? 'bg-[#5B8552] text-[#FAF6EE]' : 'bg-[#FAF6EE] border border-[#C6D8BA] text-[#3F5E30] hover:bg-[#EBF2E6]' }}">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                                    Ingin Perpanjang
+                                </button>
+                                <button wire:click="confirmRenewal({{ $activeBooking->id }}, 'moving_out')"
+                                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer {{ $activeBooking->renewal_status === 'moving_out' ? 'bg-[#9E4735] text-[#FAF6EE]' : 'bg-[#FAF6EE] border border-[#E0B5AC] text-[#9E4735] hover:bg-[#F9E6E2]' }}">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    Rencana Pindah
+                                </button>
                             </div>
                         </div>
-
-                        <div class="flex items-center gap-2">
-                            <button wire:click="confirmRenewal({{ $activeBooking->id }}, 'renewing')"
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer {{ $activeBooking->renewal_status === 'renewing' ? 'bg-[#5B8552] text-[#FAF6EE]' : 'bg-[#FAF6EE] border border-[#C6D8BA] text-[#3F5E30] hover:bg-[#EBF2E6]' }}">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
-                                Ingin Perpanjang
-                            </button>
-                            <button wire:click="confirmRenewal({{ $activeBooking->id }}, 'moving_out')"
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer {{ $activeBooking->renewal_status === 'moving_out' ? 'bg-[#9E4735] text-[#FAF6EE]' : 'bg-[#FAF6EE] border border-[#E0B5AC] text-[#9E4735] hover:bg-[#F9E6E2]' }}">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                Rencana Pindah
-                            </button>
-                        </div>
                     </div>
-                </div>
+                @endif
             @else
                 <div class="py-8 text-center text-[#8F6547] space-y-2.5">
                     <p class="text-xs font-bold text-[#5C402C]">Anda belum memiliki kamar sewa aktif saat ini.</p>
@@ -209,13 +218,98 @@
                                 {{ $wb->start_date->format('d M Y') }} s.d. {{ $wb->end_date->format('d M Y') }} ({{ $wb->duration_months }} Bulan) • Total: <strong class="text-[#5C402C]">{{ $wb->formatted_total_price }}</strong>
                             </p>
                         </div>
-                        <span class="px-2.5 py-0.5 rounded text-[11px] font-bold self-start sm:self-center whitespace-nowrap {{ $wb->status === 'waiting_renewal_confirmation' ? 'bg-[#F7ECD9] text-[#8A5A19] border border-[#E3C898]' : 'bg-[#EFE4D4] text-[#5C402C] border border-[#DDD0BC]' }}">
-                            {{ $wb->status_label }}
-                        </span>
+                        <div class="flex items-center gap-2 self-start sm:self-center">
+                            <span class="px-2.5 py-0.5 rounded text-[11px] font-bold whitespace-nowrap {{ $wb->status === 'waiting_renewal_confirmation' ? 'bg-[#F7ECD9] text-[#8A5A19] border border-[#E3C898]' : 'bg-[#EFE4D4] text-[#5C402C] border border-[#DDD0BC]' }}">
+                                {{ $wb->status_label }}
+                            </span>
+                            @if(in_array($wb->status, ['pending_payment', 'waiting_renewal_confirmation']))
+                                <button type="button"
+                                    wire:click="openCancelModal({{ $wb->id }})"
+                                    title="Batal Memesan Kamar"
+                                    class="w-7 h-7 rounded-lg bg-[#F9E6E2] border border-[#E0B5AC] text-[#9E4735] hover:bg-[#9E4735] hover:text-[#FAF6EE] flex items-center justify-center transition cursor-pointer shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            @endif
+                        </div>
                     </div>
                 @endforeach
             </div>
         </div>
+    @endif
+
+    <!-- POP-UP KONFIRMASI & FORM ALASAN BATAL MEMESAN -->
+    @if($showCancelModal)
+        @teleport('body')
+            <div wire:key="cancel-modal-{{ $cancellingBookingId }}"
+                 x-data="{ confirmedCancel: @js($errors->has('cancelReason')) }"
+                 class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+                 role="dialog" aria-modal="true">
+                <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity"
+                     wire:click="closeCancelModal"></div>
+
+                <div class="relative z-10 w-full max-w-md rounded-xl bg-[#FAF6EE] border border-[#E2D6C3] shadow-2xl overflow-hidden text-left">
+                    <div class="px-5 py-3.5 bg-[#9E4735] text-[#FAF6EE] flex items-center justify-between gap-3">
+                        <h3 class="text-sm font-bold">Batalkan Pemesanan Kamar</h3>
+                        <button type="button" wire:click="closeCancelModal"
+                            class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] p-1 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="p-5 space-y-4 text-xs text-[#5C402C]">
+                        <div x-show="!confirmedCancel" class="space-y-4 text-center py-2">
+                            <div class="w-11 h-11 rounded-full bg-[#F9E6E2] text-[#9E4735] mx-auto flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </div>
+                            <p class="text-sm font-bold text-[#5C402C]">
+                                Apakah anda yakin batal memesan kamar?
+                            </p>
+                            <div class="pt-2 flex items-center justify-center gap-3">
+                                <button type="button" @click="confirmedCancel = true"
+                                    class="px-5 py-2 rounded-lg bg-[#9E4735] text-[#FAF6EE] font-bold text-xs hover:bg-[#823828] transition cursor-pointer">
+                                    Ya
+                                </button>
+                                <button type="button" wire:click="closeCancelModal"
+                                    class="px-5 py-2 rounded-lg bg-[#F3ECE0] border border-[#DDD0BC] text-[#5C402C] font-bold text-xs hover:bg-[#EFE4D4] transition cursor-pointer">
+                                    Tidak
+                                </button>
+                            </div>
+                        </div>
+
+                        <form x-show="confirmedCancel" x-cloak wire:submit.prevent="cancelBooking" class="space-y-4">
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1.5">
+                                    Alasan batal memesan <span class="text-[#9E4735]">*</span>
+                                </label>
+                                <textarea wire:model="cancelReason" rows="3" required
+                                    placeholder="Tuliskan alasan Anda membatalkan pemesanan kamar..."
+                                    class="w-full px-3 py-2.5 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0]/60 text-[#5C402C] placeholder-[#9C785C] text-xs outline-none focus:ring-2 focus:ring-[#9E4735]"></textarea>
+                                @error('cancelReason')
+                                    <span class="text-xs text-[#9E4735] mt-1 block font-semibold">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="pt-3 border-t border-[#E8DEC9] flex items-center justify-end gap-2">
+                                <button type="button" @click="confirmedCancel = false"
+                                    class="px-4 py-2 rounded-lg bg-[#F3ECE0] text-[#5C402C] font-semibold text-xs hover:bg-[#EFE4D4] transition cursor-pointer">
+                                    Kembali
+                                </button>
+                                <button type="submit" wire:loading.attr="disabled"
+                                    class="px-4 py-2 rounded-lg bg-[#9E4735] text-[#FAF6EE] font-bold text-xs hover:bg-[#823828] transition cursor-pointer">
+                                    Konfirmasi Batal Pesan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endteleport
     @endif
 
     <!-- BAGIAN 2: REKENING TUJUAN -->

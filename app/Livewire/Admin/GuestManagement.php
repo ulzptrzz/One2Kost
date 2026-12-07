@@ -13,6 +13,9 @@ class GuestManagement extends Component
     public string $search = '';
     public int $perPage = 10;
 
+    public bool $showReviewModal = false;
+    public ?int $selectedGuestId = null;
+
     public function updatedSearch(): void
     {
         $this->resetPage();
@@ -23,11 +26,40 @@ class GuestManagement extends Component
         $this->resetPage();
     }
 
-    public function acknowledge(int $id): void
+    public function openReviewModal(int $id): void
+    {
+        GuestReport::findOrFail($id);
+        $this->selectedGuestId = $id;
+        $this->showReviewModal = true;
+    }
+
+    public function closeReviewModal(): void
+    {
+        $this->showReviewModal = false;
+        $this->selectedGuestId = null;
+    }
+
+    public function approveGuest(int $id): void
     {
         $guest = GuestReport::findOrFail($id);
         $guest->update(['status' => 'acknowledged']);
-        session()->flash('success', "Laporan kunjungan tamu atas nama {$guest->guest_name} telah dikonfirmasi.");
+
+        $this->closeReviewModal();
+        session()->flash('success', "Laporan kunjungan tamu atas nama {$guest->guest_name} telah diterima.");
+    }
+
+    public function rejectGuest(int $id): void
+    {
+        $guest = GuestReport::findOrFail($id);
+        $guest->update(['status' => 'rejected']);
+
+        $this->closeReviewModal();
+        session()->flash('success', "Laporan kunjungan tamu atas nama {$guest->guest_name} telah ditolak.");
+    }
+
+    public function acknowledge(int $id): void
+    {
+        $this->approveGuest($id);
     }
 
     public function render()
@@ -45,7 +77,11 @@ class GuestManagement extends Component
             ->latest()
             ->paginate($this->perPage);
 
-        return view('livewire.admin.guest-management', compact('guests'))
+        $selectedGuest = $this->selectedGuestId
+            ? GuestReport::with(['user', 'room'])->find($this->selectedGuestId)
+            : null;
+
+        return view('livewire.admin.guest-management', compact('guests', 'selectedGuest'))
             ->layout('layouts.tms-admin', ['title' => 'Guest Visit Log']);
     }
 }
