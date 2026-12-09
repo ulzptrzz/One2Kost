@@ -950,7 +950,7 @@
 
     <!-- SECTION ALUR SEWA -->
     <section id="alur-sewa" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-xl mx-auto mb-12">
+        <div class="text-center max-w-xl mx-auto mb-10 md:mb-12">
             <h2 class="text-2xl sm:text-3xl font-bold text-[#2D231C] tracking-tight">Cara Booking & Sistem Antrian</h2>
             <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5">Ikuti 4 tahapan terstruktur mulai dari memilih kamar
                 hingga siap check-in.</p>
@@ -958,174 +958,249 @@
 
         <div class="space-y-0">
             <!-- LANGKAH 1 -->
-            <div class="grid grid-cols-1 md:grid-cols-[1fr_72px_1fr] items-center gap-4 md:gap-0 pb-8 md:pb-0">
-                <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-2xs transition">
-                    <div class="flex items-center gap-2 text-xs font-semibold text-[#8F6547] mb-1.5">
-                        <span>Langkah 1</span>
-                    </div>
-                    <h4 class="text-base font-bold text-[#2D231C]">Pilih Kamar & Tanggal Masuk</h4>
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-[11px] text-[#6E5F53]">
-                        <span class="inline-flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-[#A67B5B]"></span>
-                            1–24 Bulan
-                        </span>
-                        <span class="inline-flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-[#5B8552]"></span>
-                            Cek Real-time
-                        </span>
-                        <span class="inline-flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-[#B8845A]"></span>
-                            Tanpa Chat Admin
-                        </span>
-                    </div>
-                </div>
-
-                <div class="hidden md:flex flex-col items-center self-stretch">
-                    <div class="w-0.5 flex-1 bg-transparent"></div>
+            <div class="grid grid-cols-[32px_1fr] md:grid-cols-[1fr_72px_1fr] items-stretch md:items-center gap-x-3.5 md:gap-0">
+                <!-- TIMELINE NOMOR MOBILE -->
+                <div class="flex md:hidden flex-col items-center">
                     <div
-                        class="w-8 h-8 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 my-1">
+                        class="w-7 h-7 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 mt-1">
                         1
                     </div>
-                    <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+                    <div class="w-0.5 flex-1 bg-[#DFD2BE] my-1.5"></div>
                 </div>
 
-                <div class="md:pl-4 md:py-6">
-                    <div class="flex items-center gap-2 md:hidden mb-1">
-                        <span
-                            class="w-6 h-6 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs inline-flex items-center justify-center">1</span>
-                        <span class="text-xs font-bold text-[#8F6547]">Tahap Pertama</span>
+                <!-- KONTEN MOBILE + DESKTOP -->
+                <div class="pb-6 md:pb-0 md:contents">
+                    <div class="bg-[#FAF6EE] rounded-2xl p-4 sm:p-5 border border-[#E8DEC9]/70 md:border-0 shadow-2xs transition">
+                        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-[#8F6547] mb-1">
+                            <span>Langkah 1</span>
+                            <span class="md:hidden text-[11px] font-bold text-[#A67B5B]">Tahap Pertama</span>
+                        </div>
+                        <h4 class="text-base font-bold text-[#2D231C]">Pilih Kamar & Tanggal Masuk</h4>
+                        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 mt-2.5 text-[11px] text-[#6E5F53]">
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-[#A67B5B]"></span>
+                                1–24 Bulan
+                            </span>
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-[#5B8552]"></span>
+                                Cek Real-time
+                            </span>
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-[#B8845A]"></span>
+                                Tanpa Chat Admin
+                            </span>
+                        </div>
+
+                        <!-- PENJELASAN TAHAP DI MOBILE (MENYATU DI DALAM CARD) -->
+                        <div class="md:hidden mt-3.5 pt-3 border-t border-[#EFE4D4]">
+                            <h3 class="text-sm font-bold text-[#2D231C]">Tentukan Unit & Durasi Sewa</h3>
+                            <p class="text-xs text-[#6E5F53] mt-1 leading-relaxed">
+                                Buka katalog kamar, tinjau fasilitas serta foto tiap ruangan, lalu pilih tanggal mulai masuk dan
+                                durasi sewa sesuai kebutuhan Anda.
+                            </p>
+                        </div>
                     </div>
-                    <h3 class="text-base sm:text-lg font-bold text-[#2D231C]">Tentukan Unit & Durasi Sewa</h3>
-                    <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5 leading-relaxed">
-                        Buka katalog kamar, tinjau fasilitas serta foto tiap ruangan, lalu pilih tanggal mulai masuk dan
-                        durasi sewa sesuai kebutuhan Anda.
-                    </p>
+
+                    <!-- TIMELINE TENGAH DESKTOP -->
+                    <div class="hidden md:flex flex-col items-center self-stretch">
+                        <div class="w-0.5 flex-1 bg-transparent"></div>
+                        <div
+                            class="w-8 h-8 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 my-1">
+                            1
+                        </div>
+                        <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+                    </div>
+
+                    <!-- PENJELASAN KANAN DESKTOP -->
+                    <div class="hidden md:block md:pl-4 md:py-6">
+                        <h3 class="text-base sm:text-lg font-bold text-[#2D231C]">Tentukan Unit & Durasi Sewa</h3>
+                        <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5 leading-relaxed">
+                            Buka katalog kamar, tinjau fasilitas serta foto tiap ruangan, lalu pilih tanggal mulai masuk dan
+                            durasi sewa sesuai kebutuhan Anda.
+                        </p>
+                    </div>
                 </div>
             </div>
 
             <!-- LANGKAH 2 -->
-            <div class="grid grid-cols-1 md:grid-cols-[1fr_72px_1fr] items-center gap-4 md:gap-0 pb-8 md:pb-0">
-                <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-2xs transition">
-                    <div class="flex items-center gap-2 text-xs font-semibold text-[#8F6547] mb-1.5">
-                        <span>Langkah 2</span>
-                    </div>
-                    <h4 class="text-base font-bold text-[#2D231C]">Cek Bentrok & Antrian Otomatis</h4>
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-[11px] text-[#6E5F53]">
-                        <span class="inline-flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-[#A67B5B]"></span>
-                            Deteksi Jadwal
-                        </span>
-                        <span class="inline-flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-[#5B8552]"></span>
-                            Opsi Waiting List
-                        </span>
-                    </div>
-                </div>
-
-                <div class="hidden md:flex flex-col items-center self-stretch">
-                    <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+            <div class="grid grid-cols-[32px_1fr] md:grid-cols-[1fr_72px_1fr] items-stretch md:items-center gap-x-3.5 md:gap-0">
+                <!-- TIMELINE NOMOR MOBILE -->
+                <div class="flex md:hidden flex-col items-center">
                     <div
-                        class="w-8 h-8 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 my-1">
+                        class="w-7 h-7 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 mt-1">
                         2
                     </div>
-                    <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+                    <div class="w-0.5 flex-1 bg-[#DFD2BE] my-1.5"></div>
                 </div>
 
-                <div class="md:pl-4 md:py-6">
-                    <div class="flex items-center gap-2 md:hidden mb-1">
-                        <span
-                            class="w-6 h-6 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs inline-flex items-center justify-center">2</span>
-                        <span class="text-xs font-bold text-[#8F6547]">Tahap Kedua</span>
+                <!-- KONTEN MOBILE + DESKTOP -->
+                <div class="pb-6 md:pb-0 md:contents">
+                    <div class="bg-[#FAF6EE] rounded-2xl p-4 sm:p-5 border border-[#E8DEC9]/70 md:border-0 shadow-2xs transition">
+                        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-[#8F6547] mb-1">
+                            <span>Langkah 2</span>
+                            <span class="md:hidden text-[11px] font-bold text-[#A67B5B]">Tahap Kedua</span>
+                        </div>
+                        <h4 class="text-base font-bold text-[#2D231C]">Cek Bentrok & Antrian Otomatis</h4>
+                        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 mt-2.5 text-[11px] text-[#6E5F53]">
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-[#A67B5B]"></span>
+                                Deteksi Jadwal
+                            </span>
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-[#5B8552]"></span>
+                                Opsi Waiting List
+                            </span>
+                        </div>
+
+                        <!-- PENJELASAN TAHAP DI MOBILE (MENYATU DI DALAM CARD) -->
+                        <div class="md:hidden mt-3.5 pt-3 border-t border-[#EFE4D4]">
+                            <h3 class="text-sm font-bold text-[#2D231C]">Validasi Ketersediaan Jadwal</h3>
+                            <p class="text-xs text-[#6E5F53] mt-1 leading-relaxed">
+                                Sistem mengecek jadwal penghuni aktif secara otomatis. Jika kamar sedang terisi, pengajuan Anda
+                                dicatat sebagai daftar tunggu setelah masa sewa penghuni lama selesai.
+                            </p>
+                        </div>
                     </div>
-                    <h3 class="text-base sm:text-lg font-bold text-[#2D231C]">Validasi Ketersediaan Jadwal</h3>
-                    <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5 leading-relaxed">
-                        Sistem mengecek jadwal penghuni aktif secara otomatis. Jika kamar sedang terisi, pengajuan Anda
-                        dicatat sebagai daftar tunggu setelah masa sewa penghuni lama selesai.
-                    </p>
+
+                    <!-- TIMELINE TENGAH DESKTOP -->
+                    <div class="hidden md:flex flex-col items-center self-stretch">
+                        <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+                        <div
+                            class="w-8 h-8 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 my-1">
+                            2
+                        </div>
+                        <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+                    </div>
+
+                    <!-- PENJELASAN KANAN DESKTOP -->
+                    <div class="hidden md:block md:pl-4 md:py-6">
+                        <h3 class="text-base sm:text-lg font-bold text-[#2D231C]">Validasi Ketersediaan Jadwal</h3>
+                        <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5 leading-relaxed">
+                            Sistem mengecek jadwal penghuni aktif secara otomatis. Jika kamar sedang terisi, pengajuan Anda
+                            dicatat sebagai daftar tunggu setelah masa sewa penghuni lama selesai.
+                        </p>
+                    </div>
                 </div>
             </div>
 
             <!-- LANGKAH 3 -->
-            <div class="grid grid-cols-1 md:grid-cols-[1fr_72px_1fr] items-center gap-4 md:gap-0 pb-8 md:pb-0">
-                <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-2xs transition">
-                    <div class="flex items-center gap-2 text-xs font-semibold text-[#8F6547] mb-1.5">
-                        <span>Langkah 3</span>
-                    </div>
-                    <h4 class="text-base font-bold text-[#2D231C]">Transfer & Unggah Bukti Bayar</h4>
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-[11px] text-[#6E5F53]">
-                        <span class="inline-flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-[#A67B5B]"></span>
-                            Lunas 100%
-                        </span>
-                        <span class="inline-flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-[#B8845A]"></span>
-                            Bisa DP 50%
-                        </span>
-                    </div>
-                </div>
-
-                <div class="hidden md:flex flex-col items-center self-stretch">
-                    <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+            <div class="grid grid-cols-[32px_1fr] md:grid-cols-[1fr_72px_1fr] items-stretch md:items-center gap-x-3.5 md:gap-0">
+                <!-- TIMELINE NOMOR MOBILE -->
+                <div class="flex md:hidden flex-col items-center">
                     <div
-                        class="w-8 h-8 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 my-1">
+                        class="w-7 h-7 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 mt-1">
                         3
                     </div>
-                    <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+                    <div class="w-0.5 flex-1 bg-[#DFD2BE] my-1.5"></div>
                 </div>
 
-                <div class="md:pl-4 md:py-6">
-                    <div class="flex items-center gap-2 md:hidden mb-1">
-                        <span
-                            class="w-6 h-6 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs inline-flex items-center justify-center">3</span>
-                        <span class="text-xs font-bold text-[#8F6547]">Tahap Ketiga</span>
+                <!-- KONTEN MOBILE + DESKTOP -->
+                <div class="pb-6 md:pb-0 md:contents">
+                    <div class="bg-[#FAF6EE] rounded-2xl p-4 sm:p-5 border border-[#E8DEC9]/70 md:border-0 shadow-2xs transition">
+                        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-[#8F6547] mb-1">
+                            <span>Langkah 3</span>
+                            <span class="md:hidden text-[11px] font-bold text-[#A67B5B]">Tahap Ketiga</span>
+                        </div>
+                        <h4 class="text-base font-bold text-[#2D231C]">Transfer & Unggah Bukti Bayar</h4>
+                        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 mt-2.5 text-[11px] text-[#6E5F53]">
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-[#A67B5B]"></span>
+                                Lunas 100%
+                            </span>
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-[#B8845A]"></span>
+                                Bisa DP 50%
+                            </span>
+                        </div>
+
+                        <!-- PENJELASAN TAHAP DI MOBILE (MENYATU DI DALAM CARD) -->
+                        <div class="md:hidden mt-3.5 pt-3 border-t border-[#EFE4D4]">
+                            <h3 class="text-sm font-bold text-[#2D231C]">Pilih Skema Lunas atau DP 50%</h3>
+                            <p class="text-xs text-[#6E5F53] mt-1 leading-relaxed">
+                                Transfer biaya sewa ke rekening resmi pengelola dan unggah bukti pembayaran langsung melalui
+                                dashboard penyewa dengan kode booking unik Anda.
+                            </p>
+                        </div>
                     </div>
-                    <h3 class="text-base sm:text-lg font-bold text-[#2D231C]">Pilih Skema Lunas atau DP 50%</h3>
-                    <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5 leading-relaxed">
-                        Transfer biaya sewa ke rekening resmi pengelola dan unggah bukti pembayaran langsung melalui
-                        dashboard penyewa dengan kode booking unik Anda.
-                    </p>
+
+                    <!-- TIMELINE TENGAH DESKTOP -->
+                    <div class="hidden md:flex flex-col items-center self-stretch">
+                        <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+                        <div
+                            class="w-8 h-8 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 my-1">
+                            3
+                        </div>
+                        <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+                    </div>
+
+                    <!-- PENJELASAN KANAN DESKTOP -->
+                    <div class="hidden md:block md:pl-4 md:py-6">
+                        <h3 class="text-base sm:text-lg font-bold text-[#2D231C]">Pilih Skema Lunas atau DP 50%</h3>
+                        <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5 leading-relaxed">
+                            Transfer biaya sewa ke rekening resmi pengelola dan unggah bukti pembayaran langsung melalui
+                            dashboard penyewa dengan kode booking unik Anda.
+                        </p>
+                    </div>
                 </div>
             </div>
 
             <!-- LANGKAH 4 -->
-            <div class="grid grid-cols-1 md:grid-cols-[1fr_72px_1fr] items-center gap-4 md:gap-0">
-                <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-2xs transition">
-                    <div class="flex items-center gap-2 text-xs font-semibold text-[#8F6547] mb-1.5">
-                        <span>Langkah 4</span>
-                    </div>
-                    <h4 class="text-base font-bold text-[#2D231C]">Verifikasi & Siap Check-in</h4>
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-[11px] text-[#6E5F53]">
-                        <span class="inline-flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-[#5B8552]"></span>
-                            Invoice PDF
-                        </span>
-                        <span class="inline-flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-[#A67B5B]"></span>
-                            Pengingat Perpanjangan
-                        </span>
-                    </div>
-                </div>
-
-                <div class="hidden md:flex flex-col items-center self-stretch">
-                    <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+            <div class="grid grid-cols-[32px_1fr] md:grid-cols-[1fr_72px_1fr] items-stretch md:items-center gap-x-3.5 md:gap-0">
+                <!-- TIMELINE NOMOR MOBILE -->
+                <div class="flex md:hidden flex-col items-center">
                     <div
-                        class="w-8 h-8 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 my-1">
+                        class="w-7 h-7 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 mt-1">
                         4
                     </div>
-                    <div class="w-0.5 flex-1 bg-transparent"></div>
                 </div>
 
-                <div class="md:pl-4 md:py-6">
-                    <div class="flex items-center gap-2 md:hidden mb-1">
-                        <span
-                            class="w-6 h-6 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs inline-flex items-center justify-center">4</span>
-                        <span class="text-xs font-bold text-[#8F6547]">Tahap Keempat</span>
+                <!-- KONTEN MOBILE + DESKTOP -->
+                <div class="md:contents">
+                    <div class="bg-[#FAF6EE] rounded-2xl p-4 sm:p-5 border border-[#E8DEC9]/70 md:border-0 shadow-2xs transition">
+                        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-[#8F6547] mb-1">
+                            <span>Langkah 4</span>
+                            <span class="md:hidden text-[11px] font-bold text-[#A67B5B]">Tahap Keempat</span>
+                        </div>
+                        <h4 class="text-base font-bold text-[#2D231C]">Verifikasi & Siap Check-in</h4>
+                        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 mt-2.5 text-[11px] text-[#6E5F53]">
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-[#5B8552]"></span>
+                                Invoice PDF
+                            </span>
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-[#A67B5B]"></span>
+                                Pengingat Perpanjangan
+                            </span>
+                        </div>
+
+                        <!-- PENJELASAN TAHAP DI MOBILE (MENYATU DI DALAM CARD) -->
+                        <div class="md:hidden mt-3.5 pt-3 border-t border-[#EFE4D4]">
+                            <h3 class="text-sm font-bold text-[#2D231C]">Kamar Aktif Sesuai Jadwal</h3>
+                            <p class="text-xs text-[#6E5F53] mt-1 leading-relaxed">
+                                Setelah pembayaran diverifikasi pengelola, status kamar langsung aktif, kwitansi PDF siap
+                                diunduh, dan Anda siap menempati kamar sesuai tanggal masuk.
+                            </p>
+                        </div>
                     </div>
-                    <h3 class="text-base sm:text-lg font-bold text-[#2D231C]">Kamar Aktif Sesuai Jadwal</h3>
-                    <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5 leading-relaxed">
-                        Setelah pembayaran diverifikasi pengelola, status kamar langsung aktif, kwitansi PDF siap
-                        diunduh, dan Anda siap menempati kamar sesuai tanggal masuk.
-                    </p>
+
+                    <!-- TIMELINE TENGAH DESKTOP -->
+                    <div class="hidden md:flex flex-col items-center self-stretch">
+                        <div class="w-0.5 flex-1 bg-[#DFD2BE]"></div>
+                        <div
+                            class="w-8 h-8 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs flex items-center justify-center shrink-0 my-1">
+                            4
+                        </div>
+                        <div class="w-0.5 flex-1 bg-transparent"></div>
+                    </div>
+
+                    <!-- PENJELASAN KANAN DESKTOP -->
+                    <div class="hidden md:block md:pl-4 md:py-6">
+                        <h3 class="text-base sm:text-lg font-bold text-[#2D231C]">Kamar Aktif Sesuai Jadwal</h3>
+                        <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5 leading-relaxed">
+                            Setelah pembayaran diverifikasi pengelola, status kamar langsung aktif, kwitansi PDF siap
+                            diunduh, dan Anda siap menempati kamar sesuai tanggal masuk.
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
