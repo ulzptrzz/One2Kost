@@ -639,9 +639,9 @@
                                         class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs text-center hover:bg-[#8F6547] transition">
                                         Lanjut ke Pembayaran
                                     </a>
-                                    <a href="{{ route('tenant.dashboard') }}"
+                                    <a href="{{ route('tenant.history') }}"
                                         class="px-4 py-2 rounded-lg bg-[#F3ECE0] text-[#5C402C] font-semibold text-xs text-center hover:bg-[#EFE4D4] transition">
-                                        Ke Dashboard Penyewa
+                                        Lihat Riwayat Booking
                                     </a>
                                 </div>
                             </div>
@@ -728,7 +728,7 @@
                                 <div class="fixed inset-0 bg-[#2D231C]/50 backdrop-blur-2xs"
                                     @click="showWaitingPopup = false"></div>
                                 <div
-                                    class="relative z-10 w-full max-w-md rounded-xl bg-[#FAF6EE] border border-[#E3C898] shadow-2xl overflow-hidden text-left">
+                                    class="relative z-10 w-full max-w-md rounded-xl bg-[#FAF6EE] shadow-2xl overflow-hidden text-left">
                                     <div class="px-4 py-3 bg-[#B8845A] text-[#FAF6EE] flex items-center justify-between gap-2">
                                         <span class="font-bold text-xs uppercase tracking-wider">Informasi Daftar Tunggu</span>
                                         <button type="button" @click="showWaitingPopup = false"
