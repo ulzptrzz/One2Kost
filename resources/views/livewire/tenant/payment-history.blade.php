@@ -155,7 +155,14 @@
 
                 @if($canConfirmRenewal)
                     <!-- Konfirmasi Perpanjangan Sewa (Muncul saat sisa masa sewa <= 2 minggu / 14 hari) -->
-                    <div class="mt-4 bg-[#F3ECE0] border border-[#E2D6C3] rounded-lg p-3.5">
+                    <div x-data="{
+                        renewalChoice: null,
+                        confirmAction() {
+                            if (!this.renewalChoice) return;
+                            $wire.confirmRenewal({{ $activeBooking->id }}, this.renewalChoice);
+                            this.renewalChoice = null;
+                        }
+                    }" class="mt-4 bg-[#F3ECE0] border border-[#E2D6C3] rounded-lg p-3.5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <p class="text-xs font-bold text-[#5C402C]">Status Rencana Sewa Mendatang:</p>
@@ -169,18 +176,77 @@
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <button wire:click="confirmRenewal({{ $activeBooking->id }}, 'renewing')"
+                                <button type="button" @click="renewalChoice = 'renewing'"
                                         class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer {{ $activeBooking->renewal_status === 'renewing' ? 'bg-[#5B8552] text-[#FAF6EE]' : 'bg-[#FAF6EE] border border-[#C6D8BA] text-[#3F5E30] hover:bg-[#EBF2E6]' }}">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
                                     Ingin Perpanjang
                                 </button>
-                                <button wire:click="confirmRenewal({{ $activeBooking->id }}, 'moving_out')"
+                                <button type="button" @click="renewalChoice = 'moving_out'"
                                         class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer {{ $activeBooking->renewal_status === 'moving_out' ? 'bg-[#9E4735] text-[#FAF6EE]' : 'bg-[#FAF6EE] border border-[#E0B5AC] text-[#9E4735] hover:bg-[#F9E6E2]' }}">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
                                     Rencana Pindah
                                 </button>
                             </div>
                         </div>
+
+                        <!-- POP-UP KONFIRMASI PERPANJANGAN / RENCANA PINDAH -->
+                        @teleport('body')
+                            <div x-show="renewalChoice !== null" x-cloak
+                                 class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+                                 role="dialog" aria-modal="true">
+                                <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity"
+                                     @click="renewalChoice = null"></div>
+
+                                <div class="relative z-10 w-full max-w-sm rounded-xl bg-[#FAF6EE] shadow-2xl overflow-hidden text-center">
+                                    <div :class="renewalChoice === 'renewing' ? 'bg-[#5B8552]' : 'bg-[#9E4735]'"
+                                         class="px-5 py-3.5 text-[#FAF6EE] flex items-center justify-between gap-3">
+                                        <h3 class="text-sm font-bold"
+                                            x-text="renewalChoice === 'renewing' ? 'Konfirmasi Perpanjang Sewa' : 'Konfirmasi Rencana Pindah'"></h3>
+                                        <button type="button" @click="renewalChoice = null"
+                                            class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] p-1 cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    <div class="p-5 space-y-4 text-xs text-[#5C402C]">
+                                        <div :class="renewalChoice === 'renewing' ? 'bg-[#EBF2E6] text-[#3F5E30]' : 'bg-[#F9E6E2] text-[#9E4735]'"
+                                             class="w-11 h-11 rounded-full mx-auto flex items-center justify-center">
+                                            <svg x-show="renewalChoice === 'renewing'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                            <svg x-show="renewalChoice === 'moving_out'" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                            </svg>
+                                        </div>
+
+                                        <div class="space-y-1">
+                                            <p class="text-sm font-bold text-[#5C402C]"
+                                               x-text="renewalChoice === 'renewing'
+                                                   ? 'Apakah Anda yakin ingin memperpanjang sewa kamar ini?'
+                                                   : 'Apakah Anda yakin berencana pindah setelah masa sewa berakhir?'"></p>
+                                            <p class="text-xs text-[#8F6547] leading-relaxed"
+                                               x-text="renewalChoice === 'renewing'
+                                                   ? 'Status rencana sewa Anda akan dicatat sebagai ingin perpanjang.'
+                                                   : 'Status rencana sewa Anda akan dicatat sebagai rencana pindah dan membuka antrian kamar.'"></p>
+                                        </div>
+
+                                        <div class="pt-1 flex items-center justify-center gap-3">
+                                            <button type="button" @click="confirmAction()"
+                                                :class="renewalChoice === 'renewing' ? 'bg-[#5B8552] hover:bg-[#496D41]' : 'bg-[#9E4735] hover:bg-[#823828]'"
+                                                class="px-5 py-2 rounded-lg text-[#FAF6EE] font-bold text-xs transition cursor-pointer">
+                                                Ya
+                                            </button>
+                                            <button type="button" @click="renewalChoice = null"
+                                                class="px-5 py-2 rounded-lg bg-[#F3ECE0] border border-[#DDD0BC] text-[#5C402C] font-bold text-xs hover:bg-[#EFE4D4] transition cursor-pointer">
+                                                Tidak
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endteleport
                     </div>
                 @endif
             @else
@@ -249,7 +315,7 @@
                 <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity"
                      wire:click="closeCancelModal"></div>
 
-                <div class="relative z-10 w-full max-w-md rounded-xl bg-[#FAF6EE] border border-[#E2D6C3] shadow-2xl overflow-hidden text-left">
+                <div class="relative z-10 w-full max-w-md rounded-xl bg-[#FAF6EE] shadow-2xl overflow-hidden text-left">
                     <div class="px-5 py-3.5 bg-[#9E4735] text-[#FAF6EE] flex items-center justify-between gap-3">
                         <h3 class="text-sm font-bold">Batalkan Pemesanan Kamar</h3>
                         <button type="button" wire:click="closeCancelModal"
@@ -302,7 +368,7 @@
                                 </button>
                                 <button type="submit" wire:loading.attr="disabled"
                                     class="px-4 py-2 rounded-lg bg-[#9E4735] text-[#FAF6EE] font-bold text-xs hover:bg-[#823828] transition cursor-pointer">
-                                    Konfirmasi Batal Pesan
+                                    Konfirmasi
                                 </button>
                             </div>
                         </form>

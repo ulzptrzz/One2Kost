@@ -167,7 +167,7 @@
         </div>
     </section>
 
-    <!-- KATALOG KAMAR -->
+   <!-- KATALOG KAMAR -->
     <section id="katalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
             <div>
@@ -183,161 +183,202 @@
                 <p class="text-sm text-[#6E5F53] mt-1">Coba ubah pilihan tipe atau rentang harga di atas.</p>
             </div>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-                @foreach ($rooms as $room)
-                    @php
-                        $roomPhotos = $room->all_images_urls ?? [$room->main_image_url];
-                    @endphp
-                    <article
-                        class="bg-[#FAF6EE] rounded-2xl border border-[#E8DEC9]/80 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col group">
+            <div x-data="{
+                activeRoom: 0,
+                totalRooms: {{ count($rooms) }},
+                syncActiveFromScroll() {
+                    const el = this.$refs.roomScroller;
+                    if (!el || !el.children.length) return;
+                    const firstCard = el.children[0];
+                    const gap = parseFloat(getComputedStyle(el).columnGap || getComputedStyle(el).gap || 16);
+                    const step = firstCard.getBoundingClientRect().width + gap;
+                    if (step > 0) {
+                        this.activeRoom = Math.min(
+                            this.totalRooms - 1,
+                            Math.max(0, Math.round(el.scrollLeft / step))
+                        );
+                    }
+                },
+                goToRoom(index) {
+                    const el = this.$refs.roomScroller;
+                    if (!el || !el.children[index]) return;
+                    el.children[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+                    this.activeRoom = index;
+                }
+            }">
+                <div x-ref="roomScroller" x-on:scroll.debounce.80ms="syncActiveFromScroll()"
+                    class="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-smooth pb-3 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    @foreach ($rooms as $room)
+                        @php
+                            $roomPhotos = $room->all_images_urls ?? [$room->main_image_url];
+                        @endphp
+                        <article
+                            class="w-[82vw] max-w-[330px] sm:w-[340px] md:w-auto md:max-w-none shrink-0 md:shrink snap-start bg-[#FAF6EE] rounded-2xl border border-[#E8DEC9]/80 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col group">
 
-                        <!-- AREA GAMBAR BISA DIGESER / SCROLL -->
-                        <div x-data="{
-                            active: 0,
-                            photos: @js($roomPhotos),
-                            startX: 0,
-                            next() { this.active = (this.active + 1) % this.photos.length },
-                            prev() { this.active = (this.active - 1 + this.photos.length) % this.photos.length }
-                        }" x-on:touchstart="startX = $event.changedTouches[0].screenX"
-                            x-on:touchend="let d = startX - $event.changedTouches[0].screenX; if (Math.abs(d) > 35) { d > 0 ? next() : prev() }"
-                            class="relative h-56 overflow-hidden bg-[#E8DEC8] select-none">
+                            <!-- AREA GAMBAR BISA DIGESER / SCROLL -->
+                            <div x-data="{
+                                active: 0,
+                                photos: @js($roomPhotos),
+                                startX: 0,
+                                next() { this.active = (this.active + 1) % this.photos.length },
+                                prev() { this.active = (this.active - 1 + this.photos.length) % this.photos.length }
+                            }" x-on:touchstart="startX = $event.changedTouches[0].screenX"
+                                x-on:touchend="let d = startX - $event.changedTouches[0].screenX; if (Math.abs(d) > 35) { d > 0 ? next() : prev() }"
+                                class="relative h-56 overflow-hidden bg-[#E8DEC8] select-none">
 
-                            <img :src="photos[active]" alt="{{ $room->name }}"
-                                class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500">
+                                <img :src="photos[active]" alt="{{ $room->name }}"
+                                    class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500">
 
-                            <div
-                                class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30 pointer-events-none">
-                            </div>
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30 pointer-events-none">
+                                </div>
 
-                            <!-- Badge Type Room-->
-                            <div class="absolute top-3.5 left-3.5 z-10">
-                                <span
-                                    class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#2D231C]/45 backdrop-blur-md text-[#FAF6EE]">
-                                    {{ $room->room_type }} • Lt. {{ $room->floor }}
-                                </span>
-                            </div>
-
-                            <!-- Badge Status -->
-                            <div class="absolute top-3.5 right-3.5 z-10">
-                                @if ($room->status === 'available')
+                                <!-- Badge Type Room-->
+                                <div class="absolute top-3.5 left-3.5 z-10">
                                     <span
-                                        class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#5B8552]/95 backdrop-blur-md text-[#FAF6EE]">
-                                        Tersedia
+                                        class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#2D231C]/45 backdrop-blur-md text-[#FAF6EE]">
+                                        {{ $room->room_type }} • Lt. {{ $room->floor }}
                                     </span>
-                                @elseif($room->status === 'occupied')
-                                    <span
-                                        class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#2D231C]/70 backdrop-blur-md text-[#FAF6EE]">
-                                        Terisi
-                                    </span>
-                                @else
-                                    <span
-                                        class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#B8845A]/95 backdrop-blur-md text-[#FAF6EE]">
-                                        Konfirmasi
-                                    </span>
-                                @endif
-                            </div>
+                                </div>
 
-                            <!-- Navigasi Foto -->
-                            <button type="button" x-show="photos.length > 1" x-on:click.stop="prev()"
-                                class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#2D231C]/40 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                        d="M15 19l-7-7 7-7" />
-                                </svg>
-                            </button>
-                            <button type="button" x-show="photos.length > 1" x-on:click.stop="next()"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#2D231C]/40 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                                        d="M9 5l7 7-7 7" />
-                                </svg>
-                            </button>
-
-                            <!-- DOTS INDIKATOR FOTO DI BAWAH -->
-                            <div x-show="photos.length > 1"
-                                class="absolute bottom-3 inset-x-0 z-10 flex items-center justify-center gap-1.5">
-                                <template x-for="(p, i) in photos" :key="i">
-                                    <button type="button" x-on:click.stop="active = i"
-                                        :class="active === i ? 'w-5 bg-[#FAF6EE]' :
-                                            'w-1.5 bg-[#FAF6EE]/60 hover:bg-[#FAF6EE]/90'"
-                                        class="h-1.5 rounded-full transition-all cursor-pointer"></button>
-                                </template>
-                            </div>
-                        </div>
-
-                        <!-- BODY CARD KAMAR -->
-                        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
-                            <div class="space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span
-                                        class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#EFE4D4] text-[#8F6547]">
-                                        #{{ $room->room_number }}
-                                    </span>
-                                    @if ($room->size)
-                                        <span class="text-xs font-medium text-[#8C7D70]">
-                                            Luas {{ $room->size }}
+                                <!-- Badge Status -->
+                                <div class="absolute top-3.5 right-3.5 z-10">
+                                    @if ($room->status === 'available')
+                                        <span
+                                            class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#5B8552]/95 backdrop-blur-md text-[#FAF6EE]">
+                                            Tersedia
+                                        </span>
+                                    @elseif($room->status === 'occupied')
+                                        <span
+                                            class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#2D231C]/70 backdrop-blur-md text-[#FAF6EE]">
+                                            Terisi
+                                        </span>
+                                    @else
+                                        <span
+                                            class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#B8845A]/95 backdrop-blur-md text-[#FAF6EE]">
+                                            Konfirmasi
                                         </span>
                                     @endif
                                 </div>
 
-                                <h3 class="text-lg font-extrabold text-[#2D231C] leading-snug">
-                                    {{ $room->name }}
-                                </h3>
+                                <!-- Navigasi Foto -->
+                                <button type="button" x-show="photos.length > 1" x-on:click.stop="prev()"
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#2D231C]/40 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                            d="M15 19l-7-7 7-7" />
+                                    </svg>
+                                </button>
+                                <button type="button" x-show="photos.length > 1" x-on:click.stop="next()"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#2D231C]/40 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                            d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
 
-                                <p class="text-xs sm:text-sm text-[#6E5F53] line-clamp-2 leading-relaxed">
-                                    {{ $room->description }}
-                                </p>
+                                <!-- DOTS INDIKATOR FOTO DI BAWAH -->
+                                <div x-show="photos.length > 1"
+                                    class="absolute bottom-3 inset-x-0 z-10 flex items-center justify-center gap-1.5">
+                                    <template x-for="(p, i) in photos" :key="i">
+                                        <button type="button" x-on:click.stop="active = i"
+                                            :class="active === i ? 'w-5 bg-[#FAF6EE]' :
+                                                'w-1.5 bg-[#FAF6EE]/60 hover:bg-[#FAF6EE]/90'"
+                                            class="h-1.5 rounded-full transition-all cursor-pointer"></button>
+                                    </template>
+                                </div>
                             </div>
 
-                            <div class="pt-3.5 border-t border-[#EFE4D4] space-y-3.5">
-                                <div class="bg-[#F3ECE0]/75 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-                                    <div>
-                                        <span class="text-[11px] text-[#8C7D70] block">Tarif Bulanan</span>
-                                        <div class="leading-tight">
-                                            <span class="text-base sm:text-lg font-extrabold text-[#2D231C]">{{ $room->formatted_monthly_price }}</span>
-                                            <span class="text-[11px] text-[#6E5F53]">/bln</span>
-                                        </div>
+                            <!-- BODY CARD KAMAR -->
+                            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span
+                                            class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#EFE4D4] text-[#8F6547]">
+                                            #{{ $room->room_number }}
+                                        </span>
+                                        @if ($room->size)
+                                            <span class="text-xs font-medium text-[#8C7D70]">
+                                                Luas {{ $room->size }}
+                                            </span>
+                                        @endif
                                     </div>
 
-                                    @if ($room->annual_price)
-                                        <div class="text-right border-l border-[#E2D6C3] pl-3">
-                                            <span class="text-[11px] text-[#8C7D70] block">Tahunan</span>
-                                            <span class="text-xs font-bold text-[#5C402C]">{{ $room->formatted_annual_price }}</span>
-                                        </div>
-                                    @endif
+                                    <h3 class="text-lg font-extrabold text-[#2D231C] leading-snug">
+                                        {{ $room->name }}
+                                    </h3>
+
+                                    <p class="text-xs sm:text-sm text-[#6E5F53] line-clamp-2 leading-relaxed">
+                                        {{ $room->description }}
+                                    </p>
                                 </div>
 
-                                <div class="flex items-center gap-2">
-                                    @if ($hasExistingBooking)
-                                        <button type="button" @click="showAlreadyBookedAlert = true"
-                                            class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm bg-[#EFE4D4] text-[#8F6547] hover:bg-[#E4D5C0] transition cursor-pointer whitespace-nowrap">
-                                            Sudah Ada Sewa Aktif
-                                        </button>
-                                    @else
-                                        <button type="button" wire:click="openBookingModal({{ $room->id }})"
-                                            class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer whitespace-nowrap
-                                                {{ $room->status === 'available' ? 'bg-[#A67B5B] text-[#FAF6EE] hover:bg-[#8F6547]' : 'bg-[#EFE4D4] text-[#8F6547] hover:bg-[#E4D5C0]' }}">
-                                            {{ $room->status === 'available' ? 'Ajukan Sewa Kamar' : 'Cek Jadwal & Antri' }}
-                                        </button>
-                                    @endif
+                                <div class="pt-3.5 border-t border-[#EFE4D4] space-y-3.5">
+                                    <div
+                                        class="bg-[#F3ECE0]/75 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                        <div>
+                                            <span class="text-[11px] text-[#8C7D70] block">Tarif Bulanan</span>
+                                            <div class="leading-tight">
+                                                <span
+                                                    class="text-base sm:text-lg font-extrabold text-[#2D231C]">{{ $room->formatted_monthly_price }}</span>
+                                                <span class="text-[11px] text-[#6E5F53]">/bln</span>
+                                            </div>
+                                        </div>
 
-                                    <button type="button" wire:click="openRoomDetailModal({{ $room->id }})"
-                                        class="px-3.5 py-2.5 rounded-full bg-[#F3ECE0] text-[#5C402C] hover:bg-[#EFE4D4] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
-                                        title="Lihat Detail Kamar">
-                                        <svg class="w-4 h-4 text-[#8F6547]" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                        </svg>
-                                        <span>Detail</span>
-                                    </button>
+                                        @if ($room->annual_price)
+                                            <div class="text-right border-l border-[#E2D6C3] pl-3">
+                                                <span class="text-[11px] text-[#8C7D70] block">Tahunan</span>
+                                                <span
+                                                    class="text-xs font-bold text-[#5C402C]">{{ $room->formatted_annual_price }}</span>
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        @if ($hasExistingBooking)
+                                            <button type="button" @click="showAlreadyBookedAlert = true"
+                                                class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm bg-[#EFE4D4] text-[#8F6547] hover:bg-[#E4D5C0] transition cursor-pointer whitespace-nowrap">
+                                                Sudah Ada Sewa Aktif
+                                            </button>
+                                        @else
+                                            <button type="button" wire:click="openBookingModal({{ $room->id }})"
+                                                class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer whitespace-nowrap
+                                                    {{ $room->status === 'available' ? 'bg-[#A67B5B] text-[#FAF6EE] hover:bg-[#8F6547]' : 'bg-[#EFE4D4] text-[#8F6547] hover:bg-[#E4D5C0]' }}">
+                                                {{ $room->status === 'available' ? 'Ajukan Sewa Kamar' : 'Cek Jadwal & Antri' }}
+                                            </button>
+                                        @endif
+
+                                        <button type="button" wire:click="openRoomDetailModal({{ $room->id }})"
+                                            class="px-3.5 py-2.5 rounded-full bg-[#F3ECE0] text-[#5C402C] hover:bg-[#EFE4D4] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
+                                            title="Lihat Detail Kamar">
+                                            <svg class="w-4 h-4 text-[#8F6547]" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            <span>Detail</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </article>
-                @endforeach
+                        </article>
+                    @endforeach
+                </div>
+
+                <!-- INDIKATOR KAMAR -->
+                @if (count($rooms) > 1)
+                    <div class="flex md:hidden items-center justify-center gap-1.5 mt-3">
+                        @foreach ($rooms as $index => $room)
+                            <button type="button" @click="goToRoom({{ $index }})"
+                                :class="activeRoom === {{ $index }} ? 'w-5 bg-[#C29A78]' :
+                                    'w-1.5 bg-[#DFD2BE] hover:bg-[#C29A78]/70'"
+                                class="h-1.5 rounded-full transition-all duration-300 cursor-pointer"
+                                aria-label="Geser ke kamar {{ $index + 1 }}"></button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         @endif
     </section>
