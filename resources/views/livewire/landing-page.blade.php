@@ -204,14 +204,8 @@
                         left: clamped * el.clientWidth,
                         behavior: 'smooth'
                     });
-                },
-                prevRoom() {
-                    this.goToRoom(this.activeRoom - 1);
-                },
-                nextRoom() {
-                    this.goToRoom(this.activeRoom + 1);
                 }
-            }" class="relative">
+            }">
                 <div x-ref="roomScroller" x-on:scroll.debounce.80ms="syncActiveFromScroll()"
                     class="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-0 md:gap-6 lg:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     @foreach ($rooms as $room)
@@ -373,25 +367,8 @@
                     @endforeach
                 </div>
 
-                <!-- TOMBOL SCROLL KIRI & KANAN TRANSPARAN DI TENGAH CARD (KHUSUS MOBILE) -->
+                <!-- INDIKATOR TITIK KAMAR -->
                 @if (count($rooms) > 1)
-                    <button type="button" @click="prevRoom()"
-                        class="flex md:hidden absolute left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#FAF6EE]/65 hover:bg-[#FAF6EE]/90 backdrop-blur-xs text-[#5C402C] border border-[#DFD2BE]/80 shadow-xs items-center justify-center transition cursor-pointer"
-                        aria-label="Kamar sebelumnya">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
-
-                    <button type="button" @click="nextRoom()"
-                        class="flex md:hidden absolute right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#FAF6EE]/65 hover:bg-[#FAF6EE]/90 backdrop-blur-xs text-[#5C402C] border border-[#DFD2BE]/80 shadow-xs items-center justify-center transition cursor-pointer"
-                        aria-label="Kamar berikutnya">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
-
-                    <!-- INDIKATOR TITIK KAMAR -->
                     <div class="flex md:hidden items-center justify-center gap-1.5 mt-3">
                         @foreach ($rooms as $index => $room)
                             <button type="button" @click="goToRoom({{ $index }})"
