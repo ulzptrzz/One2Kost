@@ -188,32 +188,38 @@
                 totalRooms: {{ count($rooms) }},
                 syncActiveFromScroll() {
                     const el = this.$refs.roomScroller;
-                    if (!el || !el.children.length) return;
-                    const firstCard = el.children[0];
-                    const gap = parseFloat(getComputedStyle(el).columnGap || getComputedStyle(el).gap || 16);
-                    const step = firstCard.getBoundingClientRect().width + gap;
-                    if (step > 0) {
-                        this.activeRoom = Math.min(
-                            this.totalRooms - 1,
-                            Math.max(0, Math.round(el.scrollLeft / step))
-                        );
-                    }
+                    if (!el || !el.clientWidth || this.totalRooms <= 1) return;
+                    this.activeRoom = Math.min(
+                        this.totalRooms - 1,
+                        Math.max(0, Math.round(el.scrollLeft / el.clientWidth))
+                    );
                 },
                 goToRoom(index) {
+                    if (this.totalRooms <= 0) return;
+                    const clamped = ((index % this.totalRooms) + this.totalRooms) % this.totalRooms;
                     const el = this.$refs.roomScroller;
-                    if (!el || !el.children[index]) return;
-                    el.children[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
-                    this.activeRoom = index;
+                    this.activeRoom = clamped;
+                    if (!el) return;
+                    el.scrollTo({
+                        left: clamped * el.clientWidth,
+                        behavior: 'smooth'
+                    });
+                },
+                prevRoom() {
+                    this.goToRoom(this.activeRoom - 1);
+                },
+                nextRoom() {
+                    this.goToRoom(this.activeRoom + 1);
                 }
-            }">
+            }" class="relative">
                 <div x-ref="roomScroller" x-on:scroll.debounce.80ms="syncActiveFromScroll()"
-                    class="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-smooth pb-3 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    class="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-0 md:gap-6 lg:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     @foreach ($rooms as $room)
                         @php
                             $roomPhotos = $room->all_images_urls ?? [$room->main_image_url];
                         @endphp
                         <article
-                            class="w-[82vw] max-w-[330px] sm:w-[340px] md:w-auto md:max-w-none shrink-0 md:shrink snap-start bg-[#FAF6EE] rounded-2xl border border-[#E8DEC9]/80 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col group">
+                            class="w-full md:w-auto shrink-0 md:shrink snap-center md:snap-align-none bg-[#FAF6EE] rounded-2xl border border-[#E8DEC9]/80 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col group">
 
                             <!-- AREA GAMBAR BISA DIGESER / SCROLL -->
                             <div x-data="{
@@ -367,8 +373,25 @@
                     @endforeach
                 </div>
 
-                <!-- INDIKATOR KAMAR -->
+                <!-- TOMBOL SCROLL KIRI & KANAN TRANSPARAN (KHUSUS MOBILE) -->
                 @if (count($rooms) > 1)
+                    <button type="button" @click="prevRoom()"
+                        class="flex md:hidden absolute left-2 top-28 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#2D231C]/35 hover:bg-[#2D231C]/55 backdrop-blur-md text-[#FAF6EE] items-center justify-center transition cursor-pointer"
+                        aria-label="Kamar sebelumnya">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+
+                    <button type="button" @click="nextRoom()"
+                        class="flex md:hidden absolute right-2 top-28 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#2D231C]/35 hover:bg-[#2D231C]/55 backdrop-blur-md text-[#FAF6EE] items-center justify-center transition cursor-pointer"
+                        aria-label="Kamar berikutnya">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+
+                    <!-- INDIKATOR TITIK KAMAR (KHUSUS MOBILE, WARNA COKLAT MUDA) -->
                     <div class="flex md:hidden items-center justify-center gap-1.5 mt-3">
                         @foreach ($rooms as $index => $room)
                             <button type="button" @click="goToRoom({{ $index }})"
