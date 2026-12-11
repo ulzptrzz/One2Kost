@@ -1,4 +1,31 @@
-<div class="space-y-6">
+<div x-data="{
+    renewalConfirm: {
+        open: false,
+        bookingId: null,
+        status: null,
+        roomNumber: '',
+        tenantName: ''
+    },
+    openRenewalConfirm(bookingId, status, roomNumber = '', tenantName = '') {
+        this.renewalConfirm = {
+            open: true,
+            bookingId,
+            status,
+            roomNumber,
+            tenantName
+        };
+    },
+    closeRenewalConfirm() {
+        this.renewalConfirm.open = false;
+        this.renewalConfirm.bookingId = null;
+        this.renewalConfirm.status = null;
+    },
+    submitRenewalConfirm() {
+        if (!this.renewalConfirm.bookingId || !this.renewalConfirm.status) return;
+        $wire.updateRenewalStatus(this.renewalConfirm.bookingId, this.renewalConfirm.status);
+        this.closeRenewalConfirm();
+    }
+}" class="space-y-6">
     <!-- Top Header & Search -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -39,7 +66,7 @@
                 </thead>
                 <tbody class="divide-y divide-[#E8DEC9] text-[#5C402C]">
                     @forelse ($activeBookings as $b)
-                        <tr class="hover:bg-[#F3ECE0]/50 transition">
+                        <tr wire:key="booking-{{ $b->id }}" class="hover:bg-[#F3ECE0]/50 transition">
                             <!-- Penyewa -->
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
@@ -93,14 +120,16 @@
                             <!-- Aksi -->
                             <td class="px-6 py-4 text-right">
                                 <div class="inline-flex items-center justify-end gap-2">
-                                    <button type="button" wire:click="updateRenewalStatus({{ $b->id }}, 'renewing')"
+                                    <button type="button"
+                                        @click="openRenewalConfirm({{ $b->id }}, 'renewing', '{{ $b->room->room_number ?? '-' }}', '{{ addslashes($b->user->name ?? 'Penyewa') }}')"
                                         class="p-1.5 rounded-lg text-[#5B8552] hover:bg-[#EBF2E6] transition cursor-pointer"
                                         title="Tandai Akan Perpanjang">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                         </svg>
                                     </button>
-                                    <button type="button" wire:click="updateRenewalStatus({{ $b->id }}, 'moving_out')"
+                                    <button type="button"
+                                        @click="openRenewalConfirm({{ $b->id }}, 'moving_out', '{{ $b->room->room_number ?? '-' }}', '{{ addslashes($b->user->name ?? 'Penyewa') }}')"
                                         class="p-1.5 rounded-lg text-[#9E4735] hover:bg-[#F9E6E2] transition cursor-pointer"
                                         title="Tandai Pindah / Checkout">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -165,4 +194,64 @@
             </div>
         </div>
     </div>
+
+    <!-- POP-UP KONFIRMASI PERPANJANG / PINDAH -->
+    @teleport('body')
+        <div x-show="renewalConfirm.open" x-cloak
+            class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+            role="dialog" aria-modal="true">
+            <div class="fixed inset-0 bg-[#5C402C]/45 backdrop-blur-xs transition-opacity"
+                @click="closeRenewalConfirm()"></div>
+
+            <div class="relative z-10 w-full max-w-sm rounded-xl bg-[#FAF6EE] shadow-2xl overflow-hidden text-center">
+                <div :class="renewalConfirm.status === 'renewing' ? 'bg-[#5B8552]' : 'bg-[#9E4735]'"
+                    class="px-5 py-3.5 text-[#FAF6EE] flex items-center justify-between gap-3">
+                    <h3 class="text-sm font-bold"
+                        x-text="renewalConfirm.status === 'renewing' ? 'Konfirmasi Perpanjang Sewa' : 'Konfirmasi Tidak Perpanjang'"></h3>
+                    <button type="button" @click="closeRenewalConfirm()"
+                        class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] p-1 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="p-5 space-y-4 text-xs text-[#5C402C]">
+                    <div :class="renewalConfirm.status === 'renewing' ? 'bg-[#EBF2E6] text-[#3F5E30]' : 'bg-[#F9E6E2] text-[#9E4735]'"
+                        class="w-11 h-11 rounded-full mx-auto flex items-center justify-center">
+                        <svg x-show="renewalConfirm.status === 'renewing'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <svg x-show="renewalConfirm.status === 'moving_out'" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+
+                    <div class="space-y-1">
+                        <p class="text-sm font-bold text-[#5C402C]"
+                            x-text="renewalConfirm.status === 'renewing'
+                                ? 'Apakah Anda yakin penghuni ' + renewalConfirm.tenantName + ' (Kamar ' + renewalConfirm.roomNumber + ') akan memperpanjang sewa?'
+                                : 'Apakah Anda yakin penghuni ' + renewalConfirm.tenantName + ' (Kamar ' + renewalConfirm.roomNumber + ') tidak perpanjang / pindah?'"></p>
+                        <p class="text-xs text-[#8F6547] leading-relaxed"
+                            x-text="renewalConfirm.status === 'renewing'
+                                ? 'Status kamar akan ditandai tetap terisi.'
+                                : 'Status kamar akan diubah menjadi menunggu perpanjangan / checkout.'"></p>
+                    </div>
+
+                    <div class="pt-1 flex items-center justify-center gap-3">
+                        <button type="button" @click="submitRenewalConfirm()"
+                            :class="renewalConfirm.status === 'renewing' ? 'bg-[#5B8552] hover:bg-[#496D41]' : 'bg-[#9E4735] hover:bg-[#823828]'"
+                            class="px-5 py-2 rounded-lg text-[#FAF6EE] font-bold text-xs transition cursor-pointer">
+                            Ya
+                        </button>
+                        <button type="button" @click="closeRenewalConfirm()"
+                            class="px-5 py-2 rounded-lg bg-[#F3ECE0] border border-[#DDD0BC] text-[#5C402C] font-bold text-xs hover:bg-[#EFE4D4] transition cursor-pointer">
+                            Tidak
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endteleport
 </div>

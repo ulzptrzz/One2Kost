@@ -47,7 +47,7 @@
             sm:bottom-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[94%] sm:max-w-lg sm:border sm:rounded-full sm:px-3 sm:py-2 sm:shadow-xl sm:shadow-[#2D231C]/15">
     <div class="max-w-lg mx-auto grid grid-cols-6 gap-1 items-center justify-items-center">
 
-        <!-- 1. Home -->
+        <!-- Beranda -->
         <a href="{{ route('home') }}"
            @click="goHome($event)"
            :class="activeTab === 'home' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"
@@ -64,7 +64,7 @@
             </span>
         </a>
 
-        <!-- 2. Kamar -->
+        <!-- Daftar Kamar -->
         <a href="{{ route('home') }}#katalog"
            @click="goKamar($event)"
            :class="activeTab === 'kamar' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"
@@ -81,7 +81,7 @@
             </span>
         </a>
 
-        <!-- 3. History / Pembayaran -->
+        <!-- Laporan Pembayaran -->
         <a href="{{ auth()->check() ? route('tenant.history') : route('tenant.locked', ['feature' => 'history']) }}"
            @click="handleTenantMenu($event, 'Pembayaran & Riwayat Sewa')"
            :class="activeTab === 'history' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"
@@ -98,7 +98,7 @@
             </span>
         </a>
 
-        <!-- 4. Damage -->
+        <!-- Kerusakan Kamar -->
         <a href="{{ auth()->check() ? route('tenant.damages') : route('tenant.locked', ['feature' => 'damage']) }}"
            @click="handleTenantMenu($event, 'Laporan Kerusakan Fasilitas')"
            :class="activeTab === 'damage' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"
@@ -116,7 +116,7 @@
             </span>
         </a>
 
-        <!-- 5. Visitor -->
+        <!-- Pengunjung Kamar -->
         <a href="{{ auth()->check() ? route('tenant.guests') : route('tenant.locked', ['feature' => 'visitor']) }}"
            @click="handleTenantMenu($event, 'Laporan Kunjungan Tamu')"
            :class="activeTab === 'visitor' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"
@@ -133,7 +133,7 @@
             </span>
         </a>
 
-        <!-- 6. Profil (Saat Login) / Masuk (Saat Belum Login) -->
+        <!-- 6. Halaman login / Profil Penyewa -->
         @auth
             <a href="{{ route('tenant.profile') }}"
                :class="activeTab === 'profile' ? 'bg-[#EFE2D0] text-[#8F6547]' : 'text-[#8F6547]/75 hover:bg-[#EFE2D0]/70 hover:text-[#8F6547]'"

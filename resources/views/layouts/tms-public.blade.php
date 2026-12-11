@@ -34,7 +34,7 @@
     class="h-screen overflow-hidden flex flex-col bg-[#F5EFE6] text-[#2D231C] antialiased selection:bg-[#A67B5B] selection:text-white">
 
     <!-- Header Diam di Atas -->
-    <header class="shrink-0 z-40 w-full bg-[#FAF6EE]/95 backdrop-blur-md border-b border-[#E6DBC9]">
+    <header class="shrink-0 z-40 w-full bg-[#FAF6EE]/95 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3.5 sm:gap-6">
             <!-- Brand Logo -->
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2 group shrink-0">
@@ -170,12 +170,12 @@
             {{ $slot }}
         </main>
 
-        <!-- Footer -->
-        <footer id="kontak" class="bg-[#EDE3D4] text-[#6E5F53] border-t border-[#DFD2BE] mt-10 pt-10 pb-28 sm:pb-16">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex flex-col md:flex-row justify-between gap-10">
+       <!-- Footer -->
+        <footer id="kontak" class="bg-[#EDE3D4] text-[#6E5F53] mt-10 pt-10 pb-32 sm:pb-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <div class="flex flex-col md:flex-row justify-between gap-8 md:gap-10">
                     <!-- Kiri: Brand & Deskripsi -->
-                    <div class="space-y-3 max-w-sm">
+                    <div class="space-y-2.5 max-w-sm">
                         <div class="flex items-center gap-2.5">
                             <span class="text-xl font-bold text-[#2D231C] tracking-tight">One<span class="text-[#A67B5B]">2Kost</span></span>
                         </div>
@@ -184,8 +184,8 @@
                         </p>
                     </div>
 
-                    <!-- Kanan: 2 Kolom Informasi Berjarak -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-12 lg:gap-16">
+                    <!-- Kanan: Tipe Kamar & Kontak + Maps -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10 lg:gap-14 w-full md:w-auto md:flex-1 md:max-w-2xl">
                         <div>
                             <h4 class="text-xs font-bold uppercase tracking-wider text-[#2D231C] mb-3">Tipe Kamar Favorit</h4>
                             <ul class="space-y-2 text-xs">
@@ -195,13 +195,9 @@
                             </ul>
                         </div>
 
-                        <div>
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-[#2D231C] mb-3">Kontak & Lokasi</h4>
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-[#2D231C]">Kontak & Lokasi</h4>
                             <ul class="space-y-2 text-xs text-[#6E5F53]">
-                                <li class="flex items-start gap-2">
-                                    <svg class="w-4 h-4 text-[#A67B5B] mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                    <span>Jl. Percetakan Negara Raya No. 45, Jakarta Pusat</span>
-                                </li>
                                 <li class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-[#A67B5B] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
                                     <span>WhatsApp: 0812-3456-7890</span>
@@ -211,11 +207,20 @@
                                     <span>Email: pengelola@one2kost.com</span>
                                 </li>
                             </ul>
+
+                            <div class="pt-1 overflow-hidden rounded-xl">
+                                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.2860978271433!2d106.99812997402505!3d-6.225958660972802!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e698c71cf814d97%3A0xd22a5d56809f070a!2sSummarecon%20Mall%20Bekasi!5e0!3m2!1sen!2sid!4v1796997379793!5m2!1sen!2sid"
+                                    class="w-full h-40 sm:h-44 block"
+                                    style="border:0;"
+                                    allowfullscreen=""
+                                    loading="lazy"
+                                    referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="mt-8 pt-5 border-t border-[#DFD2BE] text-center text-[11px] text-[#8C7D70] flex flex-col sm:flex-row justify-between items-center gap-2">
+                <div class="pt-2 text-center text-[11px] text-[#8C7D70] flex flex-col sm:flex-row justify-between items-center gap-1.5 sm:gap-2">
                     <p>&copy; {{ date('Y') }} One2Kost. Hak cipta dilindungi.</p>
                     <p>Sistem Pengelolaan Hunian Kost</p>
                 </div>

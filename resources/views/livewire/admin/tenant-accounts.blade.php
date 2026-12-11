@@ -181,10 +181,10 @@
         <div class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
             <div class="fixed inset-0 bg-[#2D231C]/50 backdrop-blur-xs" wire:click="closeDetailModal"></div>
             <div class="relative z-10 min-h-screen flex items-center justify-center p-4">
-                <div class="w-full max-w-md rounded-2xl bg-[#FAF6EE] border border-[#E2D6C3] shadow-2xl overflow-hidden text-xs">
-                    <div class="px-6 py-4 bg-[#A67B5B] border-b border-[#E2D6C3] flex items-center justify-between">
+                <div class="w-full max-w-md rounded-2xl bg-[#FAF6EE] shadow-2xl overflow-hidden text-xs">
+                    <div class="px-6 py-4 bg-[#A67B5B] flex items-center justify-between">
                         <h3 class="text-sm font-extrabold text-[#FAF6EE]">Detail Akun Penyewa</h3>
-                        <button type="button" wire:click="closeDetailModal" class="text-[#FAF6EE] hover:text-[#FAF6EE] cursor-pointer">✕</button>
+                        <button type="button" wire:click="closeDetailModal" class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] cursor-pointer">✕</button>
                     </div>
                     <div class="p-6 space-y-3">
                         <div class="flex justify-between py-1.5 border-b border-[#EFE4D4]"><span class="text-[#8F6547]">Nama</span><strong class="text-[#5C402C]">{{ $detailUser->name }}</strong></div>
@@ -206,10 +206,10 @@
         <div class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
             <div class="fixed inset-0 bg-[#2D231C]/50 backdrop-blur-xs" wire:click="closeEditModal"></div>
             <div class="relative z-10 min-h-screen flex items-center justify-center p-4">
-                <div class="w-full max-w-md rounded-2xl bg-[#FAF6EE] border border-[#E2D6C3] shadow-2xl overflow-hidden text-xs">
-                    <div class="px-6 py-4 bg-[#A67B5B] border-b border-[#E2D6C3] flex items-center justify-between">
-                        <h3 class="text-sm font-extrabold text-[#5C402C]">Edit Akun Penyewa</h3>
-                        <button type="button" wire:click="closeEditModal" class="text-[#8F6547] hover:text-[#5C402C] cursor-pointer">✕</button>
+                <div class="w-full max-w-md rounded-2xl bg-[#FAF6EE] shadow-2xl overflow-hidden text-xs">
+                    <div class="px-6 py-4 bg-[#A67B5B] flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-[#FAF6EE]">Edit Akun Penyewa</h3>
+                        <button type="button" wire:click="closeEditModal" class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] cursor-pointer">✕</button>
                     </div>
 
                     <form wire:submit="updateAccount" class="p-6 space-y-3.5">

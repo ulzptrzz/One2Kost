@@ -23,15 +23,21 @@ class TenantManagement extends Component
         $this->resetPage();
     }
 
-    public function updateRenewalStatus(int $bookingId, string$status): void
+    public function updateRenewalStatus(int $bookingId, string $status): void
     {
+        if (!in_array($status, ['renewing', 'moving_out'], true)) {
+            return;
+        }
+
         $booking = Booking::with('room')->findOrFail($bookingId);
-        $booking->update(['renewal_status' =>$status]);
+        $booking->update(['renewal_status' => $status]);
 
         if ($booking->room) {
-            if ($status === 'renewing') {$booking->room->update(['status' => 'occupied']);
+            if ($status === 'renewing') {
+                $booking->room->update(['status' => 'occupied']);
                 session()->flash('success', "Penghuni kamar {$booking->room->room_number} ditandai: Akan Memperpanjang.");
-            } elseif ($status === 'moving_out') {$booking->room->update(['status' => 'pending_renewal']);
+            } elseif ($status === 'moving_out') {
+                $booking->room->update(['status' => 'pending_renewal']);
                 session()->flash('success', "Penghuni kamar {$booking->room->room_number} ditandai: Pindah / Checkout.");
             }
         }
