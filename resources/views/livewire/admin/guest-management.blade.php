@@ -19,7 +19,7 @@
     <x-toast-flash />
 
     <!-- Card Tabel Kunjungan Tamu -->
-    <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
+    <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -164,7 +164,7 @@
             <div class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
                 <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity" wire:click="closeReviewModal"></div>
 
-                <div class="relative z-10 w-full max-w-lg rounded-2xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-left">
+                <div class="relative z-10 w-full max-w-lg rounded-xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-left">
                     <div class="px-5 py-3.5 bg-[#A67B5B] text-[#FAF6EE] flex items-center justify-between gap-3">
                         <div>
                             <span class="text-xs font-medium text-[#FAF6EE]/85 block">Konfirmasi Kunjungan Tamu</span>

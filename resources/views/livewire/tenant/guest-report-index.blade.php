@@ -26,7 +26,7 @@
         <div x-show="showNoBookingModal" x-cloak
              class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
             <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity" @click="showNoBookingModal = false"></div>
-            <div class="relative z-10 w-full max-w-sm rounded-2xl bg-[#FAF6EE] p-6 text-center shadow-[0_12px_32px_rgba(45,35,28,0.16)] space-y-4">
+            <div class="relative z-10 w-full max-w-sm rounded-xl bg-[#FAF6EE] p-6 text-center shadow-[0_12px_32px_rgba(45,35,28,0.16)] space-y-4">
                 <div class="w-12 h-12 rounded-xl bg-[#EFE4D4] text-[#8F6547] mx-auto flex items-center justify-center">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 </div>
@@ -44,7 +44,7 @@
     <x-toast-flash />
 
     <!-- LIST LAPORAN TAMU -->
-    <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
+    <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
         <div class="px-5 py-3.5 bg-[#F3ECE0] border-b border-[#2D231C]/8 flex items-center justify-between">
             <h3 class="text-xs font-semibold text-[#5C402C]">Riwayat Tamu Berkunjung</h3>
         </div>
@@ -125,7 +125,7 @@
             <div class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6" aria-labelledby="modal-title" role="dialog" aria-modal="true">
                 <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity" wire:click="$set('showCreateModal', false)"></div>
 
-                <div class="relative z-10 w-full max-w-lg max-h-[85dvh] flex flex-col overflow-hidden rounded-2xl bg-[#FAF6EE] text-left shadow-[0_12px_32px_rgba(45,35,28,0.16)]">
+                <div class="relative z-10 w-full max-w-lg max-h-[85dvh] flex flex-col overflow-hidden rounded-xl bg-[#FAF6EE] text-left shadow-[0_12px_32px_rgba(45,35,28,0.16)]">
 
                     <div class="px-5 py-3.5 bg-[#A67B5B] text-[#FAF6EE] flex items-center justify-between gap-3 shrink-0">
                         <div>

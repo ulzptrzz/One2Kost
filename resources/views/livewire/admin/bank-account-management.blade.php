@@ -27,7 +27,7 @@
     <x-toast-flash />
 
     <!-- Card Tabel Rekening Bank -->
-    <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
+    <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -159,7 +159,7 @@
             <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity" wire:click="$set('showBankModal', false)"></div>
 
             <div class="relative z-10 min-h-screen flex items-center justify-center p-4">
-                <div class="w-full max-w-md rounded-2xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-xs text-[#2D231C]">
+                <div class="w-full max-w-md rounded-xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-xs text-[#2D231C]">
                     <div class="px-6 py-4 bg-[#A67B5B] flex items-center justify-between">
                         <div>
                             <h3 class="text-sm font-semibold text-[#FAF6EE]">{{ $isBankEdit ? 'Edit Rekening Bank' : 'Tambah Rekening Bank' }}</h3>
@@ -236,14 +236,29 @@
         </div>
     @endif
 
-    <!-- Modal Konfirmasi Hapus Rekening -->
-    @if ($showDeleteModal)
+    <!-- Modal Konfirmasi Hapus -->
+     @if ($showDeleteModal)
         <div class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
-            <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity" wire:click="$set('showDeleteModal', false)"></div>
-            <div class="flex min-h-full items-center justify-center p-4">
-                <div class="relative overflow-hidden rounded-2xl bg-[#FAF6EE] text-left shadow-[0_12px_32px_rgba(45,35,28,0.16)] sm:w-full sm:max-w-md p-6">
-                    <h3 class="text-sm font-semibold text-[#2D231C]">Hapus Rekening Bank?</h3>
+            <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity"
+                wire:click="$set('showDeleteModal', false)"></div>
+
+            <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+                <div
+                    class="relative overflow-hidden rounded-xl bg-[#FAF6EE] text-left shadow-[0_12px_32px_rgba(45,35,28,0.16)] sm:my-8 sm:w-full sm:max-w-md p-6">
+                    <div class="flex items-start gap-3.5">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-[#F9E6E2] text-[#9E4735] flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-[#2D231C]">Hapus Rekening Bank?</h3>
                     <p class="text-xs text-[#7A6A5C] mt-1 tabular-nums">Rekening <strong class="font-semibold text-[#2D231C]">{{ $deleteBankLabel }}</strong> akan dihapus dari daftar rekening pengelola.</p>
+                        </div>
+                    </div>
+
                     <div class="mt-5 pt-4 border-t border-[#2D231C]/8 flex items-center justify-end gap-2.5">
                         <button type="button" wire:click="$set('showDeleteModal', false)" class="px-4 py-2 rounded-lg bg-[#EFE4D4] text-[#5C402C] font-semibold text-xs hover:bg-[#E2D6C3] transition-colors cursor-pointer">Batal</button>
                         <button type="button" wire:click="deleteBank" class="px-4 py-2 rounded-lg bg-[#9E4735] text-[#FAF6EE] font-semibold text-xs hover:bg-[#823829] transition-colors cursor-pointer">Ya, Hapus</button>

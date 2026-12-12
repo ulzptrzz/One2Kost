@@ -21,7 +21,7 @@
     <x-toast-flash />
 
     <!-- Tabel Laporan Kerusakan -->
-    <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
+    <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -199,7 +199,7 @@
                 wire:click="$set('showModal', false)"></div>
 
             <div class="relative z-10 min-h-screen flex items-center justify-center p-4">
-                <div class="w-full max-w-lg rounded-2xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-xs text-[#2D231C]">
+                <div class="w-full max-w-lg rounded-xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-xs text-[#2D231C]">
 
                     <div class="px-6 py-4 bg-[#A67B5B] flex items-center justify-between">
                         <div>

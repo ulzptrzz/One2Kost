@@ -4,7 +4,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
         <!-- Card 1: Total Kamar -->
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5 flex flex-col justify-between">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5 flex flex-col justify-between">
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <div class="text-2xl font-semibold text-[#2D231C] leading-tight tabular-nums">
@@ -23,7 +23,7 @@
         </div>
 
         <!-- Card 2: Pendapatan Bulan Ini -->
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5 flex flex-col justify-between">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5 flex flex-col justify-between">
             <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                     <div class="text-2xl font-semibold text-[#2D231C] leading-tight truncate tabular-nums">
@@ -41,7 +41,7 @@
         </div>
 
         <!-- Card 3: Verifikasi & Sisa DP -->
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5 flex flex-col justify-between">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5 flex flex-col justify-between">
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <div class="text-2xl font-semibold text-[#8A5A19] leading-tight tabular-nums">
@@ -60,7 +60,7 @@
         </div>
 
         <!-- Card 4: Masa Sewa Hampir Habis & Kerusakan -->
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5 flex flex-col justify-between">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5 flex flex-col justify-between">
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <div class="text-2xl font-semibold text-[#9E4735] leading-tight tabular-nums">
@@ -84,7 +84,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
         <!-- Kiri: Belum Melunasi Sisa DP -->
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden flex flex-col">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden flex flex-col">
             <div class="px-5 py-4 border-b border-[#2D231C]/8 flex items-center justify-between">
                 <div>
                     <div class="flex items-center gap-2">
@@ -137,7 +137,7 @@
         </div>
 
         <!-- Kanan: Masa Sewa Segera Berakhir -->
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden flex flex-col">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden flex flex-col">
             <div class="px-5 py-4 border-b border-[#2D231C]/8 flex items-center justify-between">
                 <div>
                     <div class="flex items-center gap-2">
@@ -211,7 +211,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
         <!-- Pembayaran Masuk Terbaru -->
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden flex flex-col">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden flex flex-col">
             <div class="px-5 py-4 border-b border-[#2D231C]/8 flex items-center justify-between">
                 <div>
                     <h3 class="text-sm font-semibold text-[#2D231C]">Pembayaran Masuk Terbaru</h3>
@@ -254,7 +254,7 @@
         </div>
 
         <!-- Laporan Kerusakan Fasilitas -->
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden flex flex-col">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden flex flex-col">
             <div class="px-5 py-4 border-b border-[#2D231C]/8 flex items-center justify-between">
                 <div>
                     <h3 class="text-sm font-semibold text-[#2D231C]">Laporan Kerusakan Fasilitas</h3>

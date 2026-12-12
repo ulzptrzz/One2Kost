@@ -43,7 +43,7 @@
 
     <!-- KONTEN UTAMA -->
     <main class="flex-1 flex items-center justify-center px-4 py-8 pb-28">
-        <div class="w-full max-w-sm bg-[#FAF6EE] rounded-2xl px-6 py-8 text-center space-y-4 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
+        <div class="w-full max-w-sm bg-[#FAF6EE] rounded-xl px-6 py-8 text-center space-y-4 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
 
             <div class="w-12 h-12 mx-auto rounded-xl bg-[#EFE4D4] text-[#8F6547] flex items-center justify-center">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">

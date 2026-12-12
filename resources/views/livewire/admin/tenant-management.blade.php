@@ -46,7 +46,7 @@
     <x-toast-flash />
 
     <!-- Card Tabel -->
-    <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
+    <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -196,7 +196,7 @@
             <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity"
                 @click="closeRenewalConfirm()"></div>
 
-            <div class="relative z-10 w-full max-w-sm rounded-2xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-center">
+            <div class="relative z-10 w-full max-w-sm rounded-xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-center">
                 <div :class="renewalConfirm.status === 'renewing' ? 'bg-[#5B8552]' : 'bg-[#9E4735]'"
                     class="px-5 py-3.5 text-[#FAF6EE] flex items-center justify-between gap-3">
                     <h3 class="text-sm font-semibold"

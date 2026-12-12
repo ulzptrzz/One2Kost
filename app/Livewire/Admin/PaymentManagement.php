@@ -34,7 +34,13 @@ class PaymentManagement extends Component
 
     public function openVerifyModal(int $paymentId): void
     {
-        $this->selectedPayment = Payment::with(['booking.room.roomType', 'user', 'bankAccount'])->findOrFail($paymentId);
+        $payment = Payment::with(['booking.room.roomType', 'user', 'bankAccount'])->findOrFail($paymentId);
+
+        if (! in_array($payment->status, ['pending', 'menunggu_verifikasi'], true)) {
+            return;
+        }
+
+        $this->selectedPayment = $payment;
         $this->adminNotes = $this->selectedPayment->admin_notes ?? '';
         $this->resetValidation();
         $this->showVerifyModal = true;
@@ -47,6 +53,14 @@ class PaymentManagement extends Component
         }
 
         $payment = $this->selectedPayment;
+
+        if (! in_array($payment->status, ['pending', 'menunggu_verifikasi'], true)) {
+            $this->showVerifyModal = false;
+            $this->selectedPayment = null;
+
+            return;
+        }
+
         $booking = $payment->booking;
 
         $payment->update([
@@ -68,6 +82,7 @@ class PaymentManagement extends Component
         }
 
         $this->showVerifyModal = false;
+        $this->selectedPayment = null;
         session()->flash('success', "Pembayaran sebesar {$payment->formatted_amount} berhasil disetujui & diverifikasi.");
     }
 
@@ -77,13 +92,20 @@ class PaymentManagement extends Component
             return;
         }
 
+        $payment = $this->selectedPayment;
+
+        if (! in_array($payment->status, ['pending', 'menunggu_verifikasi'], true)) {
+            $this->showVerifyModal = false;
+            $this->selectedPayment = null;
+
+            return;
+        }
+
         $this->validate([
             'adminNotes' => 'required|string|min:5',
         ], [
             'adminNotes.required' => 'Wajib menyertakan alasan penolakan pembayaran agar penyewa mengetahui kendalanya.',
         ]);
-
-        $payment = $this->selectedPayment;
 
         $payment->update([
             'status' => 'rejected',
@@ -92,11 +114,12 @@ class PaymentManagement extends Component
             'verified_by' => auth()->id(),
         ]);
 
-        if ($payment->booking->status === 'payment_under_review') {
+        if ($payment->booking?->status === 'payment_under_review') {
             $payment->booking->update(['status' => 'pending_payment']);
         }
 
         $this->showVerifyModal = false;
+        $this->selectedPayment = null;
         session()->flash('success', "Pembayaran telah ditolak dengan catatan: {$this->adminNotes}");
     }
 
@@ -122,7 +145,7 @@ class PaymentManagement extends Component
             ->whereMonth('payment_date', Carbon::now()->month)
             ->whereYear('payment_date', Carbon::now()->year)
             ->sum('amount');
-        $totalPendingCount = Payment::where('status', 'pending')->count();
+        $totalPendingCount = Payment::whereIn('status', ['pending', 'menunggu_verifikasi'])->count();
 
         return view('livewire.admin.payment-management', compact(
             'payments',

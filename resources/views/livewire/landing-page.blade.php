@@ -973,7 +973,7 @@
                             1–24 Bulan • Cek Real-time • Tanpa Chat Admin
                         </p>
 
-                        <!-- PENJELASAN TAHAP DI MOBILE (MENYATU DI DALAM CARD) -->
+                        <!-- PENJELASAN TAHAP DI MOBILE  -->
                         <div class="md:hidden mt-3 pt-3 border-t border-[#2D231C]/6">
                             <h3 class="text-sm font-semibold text-[#2D231C]">Tentukan Unit & Durasi Sewa</h3>
                             <p class="text-xs text-[#5C402C] mt-1 leading-relaxed">
@@ -1027,7 +1027,7 @@
                             Deteksi Jadwal • Opsi Waiting List
                         </p>
 
-                        <!-- PENJELASAN TAHAP DI MOBILE (MENYATU DI DALAM CARD) -->
+                        <!-- PENJELASAN TAHAP DI MOBILE -->
                         <div class="md:hidden mt-3 pt-3 border-t border-[#2D231C]/6">
                             <h3 class="text-sm font-semibold text-[#2D231C]">Validasi Ketersediaan Jadwal</h3>
                             <p class="text-xs text-[#5C402C] mt-1 leading-relaxed">

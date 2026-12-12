@@ -20,7 +20,7 @@
 
     <!-- Ringkasan Keuangan -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5">
             <span class="text-xs font-medium text-[#7A6A5C]">Total Uang Masuk</span>
             <h3 class="text-xl sm:text-2xl font-semibold text-[#3F5E30] tracking-tight mt-1.5 tabular-nums">
                 Rp {{ number_format($totalApprovedRevenue, 0, ',', '.') }}
@@ -28,7 +28,7 @@
             <p class="text-xs text-[#7A6A5C] mt-1">Dari seluruh transaksi terverifikasi</p>
         </div>
 
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5">
             <span class="text-xs font-medium text-[#7A6A5C]">Pendapatan Bulan Ini</span>
             <h3 class="text-xl sm:text-2xl font-semibold text-[#2D231C] tracking-tight mt-1.5 tabular-nums">
                 Rp {{ number_format($thisMonthApprovedRevenue, 0, ',', '.') }}
@@ -36,7 +36,7 @@
             <p class="text-xs text-[#7A6A5C] mt-1 tabular-nums">Periode {{ date('F Y') }}</p>
         </div>
 
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5">
             <span class="text-xs font-medium text-[#7A6A5C]">Menunggu Verifikasi</span>
             <h3 class="text-xl sm:text-2xl font-semibold text-[#8A5A19] tracking-tight mt-1.5 tabular-nums">
                 {{ $totalPendingCount }} Bukti Transfer
@@ -46,7 +46,7 @@
     </div>
 
     <!-- Card Tabel Pembayaran -->
-    <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
+    <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -104,11 +104,11 @@
                                     <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#EFE4D4] text-[#5C402C]">
                                         Belum Upload
                                     </span>
-                                @elseif ($p->status === 'approved')
+                                @elseif (in_array($p->status, ['approved', 'verified'], true))
                                     <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#EBF2E6] text-[#3F5E30]">
                                         Disetujui
                                     </span>
-                                @elseif ($p->status === 'pending')
+                                @elseif (in_array($p->status, ['pending', 'menunggu_verifikasi'], true))
                                     <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#F7ECD9] text-[#8A5A19]">
                                         Diproses
                                     </span>
@@ -120,13 +120,27 @@
                             </td>
 
                             <!-- Aksi -->
-                            <td class="px-6 py-4 text-right">
-                                <div class="inline-flex items-center justify-end gap-2">
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                @if (in_array($p->status, ['pending', 'menunggu_verifikasi'], true))
                                     <button type="button" wire:click="openVerifyModal({{ $p->id }})"
-                                        class="px-3 py-1.5 rounded-lg bg-[#A67B5B] text-[#FAF6EE] hover:bg-[#8F6547] font-semibold text-xs transition-colors cursor-pointer">
+                                        class="px-3 py-1.5 rounded-lg bg-[#A67B5B] text-[#FAF6EE] hover:bg-[#8F6547] font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap">
                                         Verifikasi
                                     </button>
-                                </div>
+                                @elseif (in_array($p->status, ['approved', 'verified'], true))
+                                    <span class="inline-flex items-center justify-center p-1.5 text-[#8F6547]" title="Disetujui">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                        </svg>
+                                    </span>
+                                @elseif ($p->status === 'rejected')
+                                    <span class="inline-flex items-center justify-center p-1.5 text-[#9E4735]" title="Ditolak">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                        </svg>
+                                    </span>
+                                @else
+                                    <span class="text-xs text-[#7A6A5C]">-</span>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -191,7 +205,7 @@
             <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity" wire:click="$set('showVerifyModal', false)"></div>
 
             <div class="relative z-10 min-h-screen flex items-center justify-center p-4">
-                <div class="w-full max-w-2xl rounded-2xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-xs text-[#2D231C]">
+                <div class="w-full max-w-2xl rounded-xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-xs text-[#2D231C]">
                     <div class="px-6 py-4 bg-[#A67B5B] flex items-center justify-between">
                         <div>
                             <h3 class="text-sm font-semibold text-[#FAF6EE] tabular-nums">Verifikasi Pembayaran {{ $selectedPayment->booking->booking_code ?? '' }}</h3>

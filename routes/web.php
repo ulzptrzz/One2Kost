@@ -28,12 +28,12 @@ use Illuminate\Validation\Rules\Password;
 // Public Landing Page
 Route::get('/', LandingPage::class)->name('home');
 
-// Public uploaded media route (serves files from storage/app/public/uploads or legacy public/uploads without 404 on Railway)
+// Public uploaded media route
 Route::get('/uploads/{path}', PublicUploadController::class)
     ->where('path', '.*')
     ->name('uploads.public');
 
-// Direct Password Reset (tanpa kirim email)
+// Direct Password Reset
 Route::post('/forgot-password', function (Request $request) {
     $request->validate([
         'email' => ['required', 'email', new GmailEmail, 'exists:users,email'],
@@ -65,7 +65,7 @@ Route::post('/reset-password', function (Request $request) {
     return redirect()->route('login')->with('status', 'Password berhasil diperbarui! Silakan login dengan password baru.');
 })->middleware('guest')->name('password.update');
 
-// Halaman Pemberitahuan Terkunci (untuk pengunjung yang belum login)
+// Halaman Pemberitahuan Terkunci
 Route::get('/portal/akses-terkunci/{feature?}', function (?string $feature = null) {
     if (auth()->check()) {
         if (auth()->user()->isAdmin()) {
@@ -100,6 +100,7 @@ Route::prefix('tenant')
     ->name('tenant.')
     ->middleware(['auth', 'role.tenant'])
     ->group(function () {
+        Route::get('/', fn () => redirect()->route('tenant.history'))->name('index');
         Route::get('/pembayaran', fn () => redirect()->route('tenant.history'))->name('payments');
 
         // Payment History
@@ -120,6 +121,7 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role.admin'])
     ->group(function () {
+        Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('index');
         Route::get('/dashboard', AdminDashboard::class)->name('dashboard');
         Route::get('/kamar', RoomManagement::class)->name('rooms');
         Route::get('/kamar/fasilitas', FacilityManagement::class)->name('rooms.facilities');

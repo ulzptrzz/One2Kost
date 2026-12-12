@@ -13,12 +13,13 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return redirect()->route('login');
         }
 
-        if (!auth()->user()->isAdmin()) {
-            return redirect()->route('tenant.dashboard')->with('error', 'Akses ditolak. Halaman ini hanya untuk Pengelola Kost.');
+        if (! auth()->user()->isAdmin()) {
+            return redirect()->route('home')
+                ->with('error', 'Akses ditolak. Halaman ini hanya dapat diakses oleh Admin.');
         }
 
         return $next($request);

@@ -37,7 +37,7 @@
         <div x-show="showNoBookingModal" x-cloak
              class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
             <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity" @click="showNoBookingModal = false"></div>
-            <div class="relative z-10 w-full max-w-sm rounded-2xl bg-[#FAF6EE] p-6 text-center shadow-[0_12px_32px_rgba(45,35,28,0.16)] space-y-4">
+            <div class="relative z-10 w-full max-w-sm rounded-xl bg-[#FAF6EE] p-6 text-center shadow-[0_12px_32px_rgba(45,35,28,0.16)] space-y-4">
                 <div class="w-12 h-12 rounded-xl bg-[#EFE4D4] text-[#8F6547] mx-auto flex items-center justify-center">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 </div>
@@ -57,7 +57,7 @@
         <div x-show="showAlreadyPaidModal" x-cloak
              class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
             <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity" @click="showAlreadyPaidModal = false"></div>
-            <div class="relative z-10 w-full max-w-sm rounded-2xl bg-[#FAF6EE] p-6 text-center shadow-[0_12px_32px_rgba(45,35,28,0.16)] space-y-4">
+            <div class="relative z-10 w-full max-w-sm rounded-xl bg-[#FAF6EE] p-6 text-center shadow-[0_12px_32px_rgba(45,35,28,0.16)] space-y-4">
                 <div class="w-12 h-12 rounded-xl bg-[#EFE4D4] text-[#8F6547] mx-auto flex items-center justify-center">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                 </div>
@@ -76,7 +76,7 @@
 
     <!-- PERINGATAN SISA PELUNASAN DP -->
     @if($dpBookingPendingSettlement)
-        <div class="p-4 rounded-2xl bg-[#F7ECD9] text-[#2D231C]">
+        <div class="p-4 rounded-xl bg-[#F7ECD9] text-[#2D231C]">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="flex items-start gap-3">
                     <div class="w-9 h-9 rounded-lg bg-[#C2812E] text-[#FAF6EE] flex items-center justify-center shrink-0">
@@ -98,7 +98,7 @@
     @endif
 
     <!-- BAGIAN 1: INFORMASI KAMAR & MASA SEWA SAYA -->
-    <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
+    <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
         <div class="px-5 py-3.5 bg-[#F3ECE0] border-b border-[#2D231C]/8 flex items-center justify-between">
             <h3 class="text-xs font-semibold text-[#5C402C]">Informasi Kamar</h3>
         </div>
@@ -191,7 +191,7 @@
                                 <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity"
                                      @click="renewalChoice = null"></div>
 
-                                <div class="relative z-10 w-full max-w-sm rounded-2xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-center">
+                                <div class="relative z-10 w-full max-w-sm rounded-xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-center">
                                     <div :class="renewalChoice === 'renewing' ? 'bg-[#5B8552]' : 'bg-[#9E4735]'"
                                          class="px-5 py-3.5 text-[#FAF6EE] flex items-center justify-between gap-3">
                                         <h3 class="text-sm font-semibold"
@@ -259,7 +259,7 @@
 
     <!-- PENGAJUAN SEWA & ANTRIAN (JIKA ADA) -->
     @if(count($waitingBookings) > 0)
-        <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
+        <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
             <div class="px-5 py-3.5 bg-[#F3ECE0] border-b border-[#2D231C]/8 flex items-center gap-2">
                 <svg class="w-4 h-4 text-[#7A6A5C]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -309,7 +309,7 @@
                 <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity"
                      wire:click="closeCancelModal"></div>
 
-                <div class="relative z-10 w-full max-w-md rounded-2xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-left">
+                <div class="relative z-10 w-full max-w-md rounded-xl bg-[#FAF6EE] shadow-[0_12px_32px_rgba(45,35,28,0.16)] overflow-hidden text-left">
                     <div class="px-5 py-3.5 bg-[#9E4735] text-[#FAF6EE] flex items-center justify-between gap-3">
                         <h3 class="text-sm font-semibold">Batalkan Pemesanan Kamar</h3>
                         <button type="button" wire:click="closeCancelModal"
@@ -373,7 +373,7 @@
     @endif
 
     <!-- BAGIAN 2: REKENING TUJUAN -->
-    <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5 space-y-3">
+    <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] p-5 space-y-3">
         <h3 class="text-xs font-semibold text-[#5C402C]">Rekening Bank Pengelola</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             @foreach($bankAccounts as $bank)
@@ -400,7 +400,7 @@
     </div>
 
     <!-- TABEL HISTORI & BUKTI PEMBAYARAN -->
-    <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
+    <div class="bg-[#FAF6EE] rounded-xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
         <div class="px-5 py-3.5 bg-[#F3ECE0] border-b border-[#2D231C]/8 flex items-center justify-between">
             <h3 class="text-xs font-semibold text-[#5C402C]">Histori Pembayaran</h3>
         </div>
@@ -500,7 +500,7 @@
                 <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity" wire:click="$set('showUploadModal', false)"></div>
 
                 <!-- Kotak Modal Tengah -->
-                <div class="relative z-10 w-full max-w-lg max-h-[82dvh] flex flex-col overflow-hidden rounded-2xl bg-[#FAF6EE] text-left shadow-[0_12px_32px_rgba(45,35,28,0.16)]">
+                <div class="relative z-10 w-full max-w-lg max-h-[82dvh] flex flex-col overflow-hidden rounded-xl bg-[#FAF6EE] text-left shadow-[0_12px_32px_rgba(45,35,28,0.16)]">
 
                     <div class="px-5 py-3.5 bg-[#A67B5B] text-[#FAF6EE] flex items-center justify-between gap-3 shrink-0">
                         <div>
