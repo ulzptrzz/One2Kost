@@ -1,7 +1,7 @@
-<div class="fixed inset-0 z-40 grid grid-cols-1 lg:grid-cols-2 bg-[#F5EFE6] text-[#2D231C] overflow-y-auto lg:overflow-hidden">
+<div class="fixed inset-0 z-40 grid grid-cols-1 lg:grid-cols-2 bg-[#F5EFE6] text-[#2D231C] overflow-y-auto lg:overflow-hidden [scrollbar-width:thin] [scrollbar-color:rgba(166,123,91,0.35)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#A67B5B]/35 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#A67B5B]/65 [&::-webkit-scrollbar-button]:hidden">
 
     <!-- KOLOM KIRI: FORM PROFIL (BISA SCROLL SAAT LAYAR PENDEK) -->
-    <div class="flex flex-col px-6 sm:px-12 lg:px-16 py-8 pb-28 lg:h-full lg:overflow-y-auto">
+    <div class="flex flex-col px-6 sm:px-12 lg:px-16 py-8 pb-28 lg:h-full lg:overflow-y-auto [scrollbar-width:thin] [scrollbar-color:rgba(166,123,91,0.35)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#A67B5B]/35 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#A67B5B]/65 [&::-webkit-scrollbar-button]:hidden">
         <div class="w-full max-w-md mx-auto my-auto flex flex-col gap-4">
             <div class="flex items-center justify-between gap-3">
                 <div>
@@ -20,12 +20,7 @@
                 </button>
             </div>
 
-            @if (session()->has('success'))
-                <div class="px-3.5 py-2 rounded-lg bg-[#EBF2E6] text-[#3F5E30] text-xs font-medium flex items-center justify-between gap-2">
-                    <span class="truncate">{{ session('success') }}</span>
-                    <a href="{{ route('home') }}#katalog" class="underline font-semibold shrink-0">Katalog →</a>
-                </div>
-            @endif
+            <x-toast-flash :action-url="route('home') . '#katalog'" action-label="Lihat katalog →" />
 
             <form wire:submit.prevent="saveProfile" class="flex flex-col gap-3">
                 <!-- Nama Lengkap -->
@@ -47,7 +42,7 @@
                     <input id="email"
                            type="email"
                            wire:model="email"
-                           placeholder="nama@email.com"
+                           placeholder="nama@gmail.com"
                            class="w-full px-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#FAF6EE] text-xs sm:text-sm text-[#2D231C] placeholder-[#7A6A5C] focus:ring-2 focus:ring-[#A67B5B]/30 focus:border-[#A67B5B] outline-none transition-colors">
                     @error('email')
                         <p class="mt-1 text-xs text-[#9E4735]">{{ $message }}</p>

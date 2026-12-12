@@ -5,6 +5,7 @@
 @endphp
 
 <div class="bg-[#F5EFE6] text-[#2D231C] space-y-14 sm:space-y-20 pb-24 sm:pb-16" x-data="{ showAlreadyBookedAlert: false }">
+    <x-toast-flash />
 
     <!-- POP-UP PERINGATAN JIKA SUDAH MEMILIKI SEWA / PENGAJUAN AKTIF -->
     @teleport('body')
@@ -183,7 +184,7 @@
                 <p class="text-sm text-[#5C402C] mt-1">Coba ubah pilihan tipe atau rentang harga di atas.</p>
             </div>
         @else
-            <div x-data="{
+            <div wire:key="room-grid-{{ md5($rooms->pluck('id')->join('-')) }}" x-data="{
                 activeRoom: 0,
                 totalRooms: {{ count($rooms) }},
                 syncActiveFromScroll() {
@@ -212,7 +213,7 @@
                         @php
                             $roomPhotos = $room->all_images_urls ?? [$room->main_image_url];
                         @endphp
-                        <article
+                        <article wire:key="room-card-{{ $room->id }}"
                             class="w-full md:w-auto shrink-0 md:shrink snap-center md:snap-align-none bg-[#FAF6EE] rounded-2xl overflow-hidden shadow-[0_1px_3px_rgba(45,35,28,0.06)] hover:shadow-[0_6px_18px_rgba(45,35,28,0.08)] transition-shadow flex flex-col group">
 
                             <!-- AREA GAMBAR BISA DIGESER / SCROLL -->
@@ -371,7 +372,7 @@
                 @if (count($rooms) > 1)
                     <div class="flex md:hidden items-center justify-center gap-1.5 mt-3">
                         @foreach ($rooms as $index => $room)
-                            <button type="button" @click="goToRoom({{ $index }})"
+                            <button type="button" wire:key="room-dot-{{ $room->id }}" @click="goToRoom({{ $index }})"
                                 :class="activeRoom === {{ $index }} ? 'w-5 bg-[#C29A78]' :
                                     'w-1.5 bg-[#DFD2BE] hover:bg-[#C29A78]/70'"
                                 class="h-1.5 rounded-full transition-[width,background-color] duration-300 cursor-pointer"
@@ -633,12 +634,6 @@
                     </div>
 
                     <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1 text-xs">
-                        @if (session()->has('booking_error'))
-                            <div class="p-3.5 rounded-lg bg-[#F9E6E2] text-[#9E4735] text-xs font-semibold">
-                                {{ session('booking_error') }}
-                            </div>
-                        @endif
-
                         @if ($bookingSuccess && $createdBooking)
                             <div class="py-2 space-y-4">
                                 <div

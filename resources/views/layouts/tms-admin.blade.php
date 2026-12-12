@@ -417,6 +417,8 @@
         </main>
     </div>
 
+    <x-floating-toast />
+
     <script>
         function miniCalendar() {
             const now = new Date();

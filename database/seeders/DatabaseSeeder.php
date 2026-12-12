@@ -23,9 +23,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $legacyEmailMap = [
+            'admin@kost.com' => 'admin@gmail.com',
+            'penyewa@kost.com' => 'penyewa@gmail.com',
+            'budi@kost.com' => 'budi@gmail.com',
+            'citra@kost.com' => 'citra@gmail.com',
+        ];
+
+        foreach ($legacyEmailMap as $oldEmail => $newEmail) {
+            if (! User::where('email', $newEmail)->exists()) {
+                User::where('email', $oldEmail)->update(['email' => $newEmail]);
+            }
+        }
+
         // 1. Akun Admin
         $admin = User::updateOrCreate(
-            ['email' => 'admin@kost.com'],
+            ['email' => 'admin@gmail.com'],
             [
                 'name' => 'Pengelola Kost Modern',
                 'password' => Hash::make('password'),
@@ -38,7 +51,7 @@ class DatabaseSeeder extends Seeder
 
         // 2. Akun Penyewa Lama (Aktif menempati Kamar A101, mendekati jatuh tempo)
         $tenantActive = User::updateOrCreate(
-            ['email' => 'penyewa@kost.com'],
+            ['email' => 'penyewa@gmail.com'],
             [
                 'name' => 'Ahmad Pratama',
                 'password' => Hash::make('password'),
@@ -51,7 +64,7 @@ class DatabaseSeeder extends Seeder
 
         // 3. Akun Budi Santoso (Penyewa DP 50% di Kamar B202)
         $tenantBudi = User::updateOrCreate(
-            ['email' => 'budi@kost.com'],
+            ['email' => 'budi@gmail.com'],
             [
                 'name' => 'Budi Santoso',
                 'password' => Hash::make('password'),
@@ -64,7 +77,7 @@ class DatabaseSeeder extends Seeder
 
         // 4. Akun Citra Lestari (Calon Penyewa dalam Antrian Kamar A101)
         $tenantQueue = User::updateOrCreate(
-            ['email' => 'citra@kost.com'],
+            ['email' => 'citra@gmail.com'],
             [
                 'name' => 'Citra Lestari',
                 'password' => Hash::make('password'),
@@ -459,7 +472,7 @@ class DatabaseSeeder extends Seeder
                 'room_id' => $room101->id,
                 'relationship' => 'Rekan Kerja / Teman',
                 'visit_date' => now()->addDay()->toDateString(),
-                'visit_time' => '19:00 - 22:00 WIB',
+                'visit_time' => '19:00',
                 'duration' => '3 Jam',
                 'purpose' => 'Kerja kelompok / diskusi proyek kantor.',
                 'guest_phone' => '081344556677',

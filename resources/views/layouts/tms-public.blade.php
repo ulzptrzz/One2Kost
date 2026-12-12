@@ -54,19 +54,19 @@
                     </span>
                     <input type="text"
                            x-model="keyword"
-                           @input.debounce.300ms="
-                               window.dispatchEvent(new CustomEvent('update-room-search', { detail: keyword }));
+                           @input.debounce.250ms="
+                               window.Livewire?.dispatch('update-room-search', { keyword });
                                const container = document.getElementById('main-scroll');
-                               if (keyword.length > 0 && container && container.scrollTop < 300) {
+                               if (keyword.trim().length > 0 && container && container.scrollTop < 300) {
                                    document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                }
                            "
                            placeholder="Cari kamar"
-                           class="w-full pl-9 pr-8 py-1.5 sm:py-2 rounded-lg bg-[#EFE4D4]/75 text-xs sm:text-sm text-[#2D231C] placeholder-[#7A6A5C] focus:bg-[#F5EFE6] focus:ring-2 focus:ring-[#A67B5B]/30 outline-none transition-colors">
+                           class="w-full h-9 pl-9 pr-8 rounded-lg bg-[#EFE4D4]/75 text-xs sm:text-sm text-[#2D231C] placeholder-[#7A6A5C] focus:bg-[#F5EFE6] focus:ring-2 focus:ring-[#A67B5B]/30 outline-none transition-colors">
                     <button type="button"
                             x-show="keyword.length > 0"
                             x-cloak
-                            @click="keyword = ''; window.dispatchEvent(new CustomEvent('update-room-search', { detail: '' }))"
+                            @click="keyword = ''; window.Livewire?.dispatch('update-room-search', { keyword: '' })"
                             aria-label="Hapus pencarian"
                             class="absolute inset-y-0 right-2.5 flex items-center text-[#7A6A5C] hover:text-[#2D231C] cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
@@ -79,7 +79,7 @@
                 <div class="relative shrink-0" x-data="miniCalendar()" @click.outside="openCal = false">
                     <button type="button" @click="openCal = !openCal"
                         aria-label="Pilih tanggal"
-                        class="flex items-center justify-center gap-1.5 h-9 sm:h-auto px-3 sm:px-3.5 sm:py-2 rounded-lg bg-[#EFE4D4]/75 hover:bg-[#EFE4D4] text-xs font-semibold text-[#5C402C] transition-colors cursor-pointer whitespace-nowrap tabular-nums">
+                        class="flex items-center justify-center gap-1.5 h-9 px-3 sm:px-3.5 rounded-lg bg-[#EFE4D4]/75 hover:bg-[#EFE4D4] text-xs font-semibold text-[#5C402C] transition-colors cursor-pointer whitespace-nowrap tabular-nums">
                         <span class="sm:hidden font-semibold" x-text="dayNameLabel"></span>
                         <span class="hidden sm:inline" x-text="selectedLabel"></span>
                     </button>
@@ -220,7 +220,7 @@
                 </div>
 
                 <div class="pt-2 text-center text-xs text-[#7A6A5C] flex flex-col sm:flex-row justify-between items-center gap-1.5 sm:gap-2">
-                    <p>&copy; {{ date('Y') }} One2Kost. Hak cipta dilindungi.</p>
+                    <p class="tabular-nums">&copy; {{ date('Y') }} One2Kost</p>
                     <p>Sistem Pengelolaan Hunian Kost</p>
                 </div>
             </div>
@@ -246,6 +246,7 @@
         </div>
     </div>
 
+    <x-floating-toast :offset-bottom="true" />
     <x-bottom-nav />
 
     <script>

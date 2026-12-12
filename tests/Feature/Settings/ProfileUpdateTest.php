@@ -17,7 +17,7 @@ test('profile information can be updated', function () {
 
     $response = Livewire::test(Profile::class)
         ->set('name', 'Test User')
-        ->set('email', 'test@example.com')
+        ->set('email', 'test@gmail.com')
         ->call('updateProfileInformation');
 
     $response->assertHasNoErrors();
@@ -25,7 +25,7 @@ test('profile information can be updated', function () {
     $user->refresh();
 
     expect($user->name)->toEqual('Test User');
-    expect($user->email)->toEqual('test@example.com');
+    expect($user->email)->toEqual('test@gmail.com');
     expect($user->email_verified_at)->toBeNull();
 });
 
@@ -36,16 +36,16 @@ test('email is stored in lowercase so the user can still log in', function () {
 
     Livewire::test(Profile::class)
         ->set('name', 'Test User')
-        ->set('email', 'Test@Example.com')
+        ->set('email', 'Test@Gmail.com')
         ->call('updateProfileInformation')
         ->assertHasNoErrors();
 
-    expect($user->refresh()->email)->toEqual('test@example.com');
+    expect($user->refresh()->email)->toEqual('test@gmail.com');
 
     $this->post(route('logout'));
 
     $this->post(route('login.store'), [
-        'email' => 'Test@Example.com',
+        'email' => 'Test@Gmail.com',
         'password' => 'password',
     ]);
 
@@ -53,13 +53,25 @@ test('email is stored in lowercase so the user can still log in', function () {
 });
 
 test('email must be unique regardless of case', function () {
-    User::factory()->create(['email' => 'taken@example.com']);
+    User::factory()->create(['email' => 'taken@gmail.com']);
 
     $this->actingAs(User::factory()->create());
 
     Livewire::test(Profile::class)
         ->set('name', 'Test User')
-        ->set('email', 'Taken@Example.com')
+        ->set('email', 'Taken@Gmail.com')
+        ->call('updateProfileInformation')
+        ->assertHasErrors(['email']);
+});
+
+test('profile update rejects non-gmail email addresses', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    Livewire::test(Profile::class)
+        ->set('name', 'Test User')
+        ->set('email', 'user@yahoo.com')
         ->call('updateProfileInformation')
         ->assertHasErrors(['email']);
 });

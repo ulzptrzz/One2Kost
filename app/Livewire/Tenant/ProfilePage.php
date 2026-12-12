@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Tenant;
 
+use App\Rules\GmailEmail;
 use App\Services\FileUploadService;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -13,15 +15,23 @@ class ProfilePage extends Component
     use WithFileUploads;
 
     public string $name = '';
+
     public string $email = '';
+
     public string $phone = '';
+
     public string $id_card_number = '';
+
     public string $password = '';
+
     public $ktp_photo;
+
     public ?string $existing_ktp_photo = null;
 
     public bool $showIncompleteModal = false;
+
     public bool $showLogoutModal = false;
+
     public ?int $pendingBookingRoomId = null;
 
     public function mount(): void
@@ -35,7 +45,7 @@ class ProfilePage extends Component
         $this->existing_ktp_photo = $user->ktp_image;
         $this->pendingBookingRoomId = session('pending_booking_room_id');
 
-        if (session('incomplete_profile_popup') || (request()->boolean('incomplete') && !$user->hasCompleteProfile())) {
+        if (session('incomplete_profile_popup') || (request()->boolean('incomplete') && ! $user->hasCompleteProfile())) {
             $this->showIncompleteModal = true;
         }
     }
@@ -44,9 +54,11 @@ class ProfilePage extends Component
     {
         $user = auth()->user();
 
+        $this->email = Str::lower(trim($this->email));
+
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'email' => ['required', 'email', 'max:255', new GmailEmail, Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['required', 'string', 'min:9', 'max:20'],
             'id_card_number' => ['required', 'string', 'min:12', 'max:20'],
             'password' => ['nullable', 'string', 'min:8'],

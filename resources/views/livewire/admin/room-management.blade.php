@@ -1,14 +1,6 @@
 <div class="space-y-5">
 
-    @if (session()->has('success'))
-        <div
-            class="p-3.5 rounded-xl bg-[#EBF2E6] text-[#3F5E30] text-xs font-medium flex items-center gap-2.5">
-            <svg class="w-4 h-4 text-[#5B8552] shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <div>{{ session('success') }}</div>
-        </div>
-    @endif
+    <x-toast-flash />
 
     <!-- HEADER BAR -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

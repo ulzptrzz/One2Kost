@@ -1,25 +1,24 @@
 <?php
 
+use App\Livewire\Admin\BankAccountManagement;
 use App\Livewire\Admin\DamageManagement;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
+use App\Livewire\Admin\FacilityManagement;
 use App\Livewire\Admin\GuestManagement;
 use App\Livewire\Admin\PaymentManagement;
 use App\Livewire\Admin\RoomManagement;
-use App\Livewire\Admin\FacilityManagement;
 use App\Livewire\Admin\RoomTypeManagement;
+use App\Livewire\Admin\TenantAccounts;
 use App\Livewire\Admin\TenantManagement;
 use App\Livewire\Admin\WaitingQueueTenants;
-use App\Livewire\Admin\TenantAccounts;
 use App\Livewire\Admin\WebsiteSettings;
-use App\Livewire\Admin\BankAccountManagement;
-
 use App\Livewire\LandingPage;
 use App\Livewire\Tenant\DamageReportIndex;
 use App\Livewire\Tenant\GuestReportIndex;
 use App\Livewire\Tenant\PaymentHistory;
 use App\Livewire\Tenant\ProfilePage;
-
 use App\Models\User;
+use App\Rules\GmailEmail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
@@ -31,7 +30,7 @@ Route::get('/', LandingPage::class)->name('home');
 // Direct Password Reset (tanpa kirim email)
 Route::post('/forgot-password', function (Request $request) {
     $request->validate([
-        'email' => ['required', 'email', 'exists:users,email'],
+        'email' => ['required', 'email', new GmailEmail, 'exists:users,email'],
     ], [
         'email.exists' => 'Email tersebut tidak terdaftar di sistem.',
     ]);
@@ -44,7 +43,7 @@ Route::post('/forgot-password', function (Request $request) {
 
 Route::post('/reset-password', function (Request $request) {
     $request->validate([
-        'email' => ['required', 'email', 'exists:users,email'],
+        'email' => ['required', 'email', new GmailEmail, 'exists:users,email'],
         'password' => ['required', 'confirmed', Password::min(8)],
     ], [
         'email.exists' => 'Email tidak ditemukan.',
@@ -83,8 +82,10 @@ Route::get('/dashboard', function () {
         if (auth()->user()->isAdmin()) {
             return redirect()->route('admin.dashboard');
         }
+
         return redirect()->route('tenant.history');
     }
+
     return redirect()->route('login');
 })->middleware(['auth'])->name('dashboard');
 
@@ -93,12 +94,12 @@ Route::prefix('tenant')
     ->name('tenant.')
     ->middleware(['auth', 'role.tenant'])
     ->group(function () {
-        Route::get('/pembayaran', fn() => redirect()->route('tenant.history'))->name('payments');
+        Route::get('/pembayaran', fn () => redirect()->route('tenant.history'))->name('payments');
 
         // Payment History
         Route::get('/history', PaymentHistory::class)->name('history');
 
-        // Damage 
+        // Damage
         Route::get('/laporan-kerusakan', DamageReportIndex::class)->name('damages');
 
         // Visitor
@@ -119,7 +120,7 @@ Route::prefix('admin')
         Route::get('/kamar/tipe', RoomTypeManagement::class)->name('rooms.types');
 
         // Tenants Period & Sub-babnya
-        Route::get('/penyewa', fn() => redirect()->route('admin.tenants.active'))->name('tenants');
+        Route::get('/penyewa', fn () => redirect()->route('admin.tenants.active'))->name('tenants');
         Route::get('/penyewa/aktif', TenantManagement::class)->name('tenants.active');
         Route::get('/penyewa/antrian', WaitingQueueTenants::class)->name('tenants.waiting');
         Route::get('/penyewa/akun', TenantAccounts::class)->name('tenants.accounts');
@@ -131,4 +132,4 @@ Route::prefix('admin')
         Route::get('/settings/banks', BankAccountManagement::class)->name('settings.banks');
     });
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

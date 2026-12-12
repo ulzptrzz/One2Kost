@@ -3,7 +3,9 @@
 namespace App\Livewire\Admin;
 
 use App\Models\User;
+use App\Rules\GmailEmail;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -13,18 +15,26 @@ class TenantAccounts extends Component
     use WithPagination;
 
     public string $search = '';
+
     public int $perPage = 10;
 
     // Modal Detail & Edit
     public bool $showDetailModal = false;
+
     public ?User $detailUser = null;
 
     public bool $showEditModal = false;
+
     public ?int $editingUserId = null;
+
     public string $name = '';
+
     public string $email = '';
+
     public string $phone = '';
+
     public string $id_card_number = '';
+
     public string $password = '';
 
     public function updatedSearch(): void
@@ -76,12 +86,18 @@ class TenantAccounts extends Component
     {
         $user = User::where('role', 'tenant')->findOrFail($this->editingUserId);
 
+        $this->email = Str::lower(trim($this->email));
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'email' => ['required', 'email', 'max:255', new GmailEmail, Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:30'],
             'id_card_number' => ['nullable', 'string', 'max:30'],
             'password' => ['nullable', 'string', 'min:6'],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah digunakan akun lain.',
         ]);
 
         $data = [
@@ -91,7 +107,7 @@ class TenantAccounts extends Component
             'id_card_number' => $validated['id_card_number'] ?: null,
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
         }
 
@@ -115,14 +131,14 @@ class TenantAccounts extends Component
         $allTenants = User::where('role', 'tenant')
             ->with(['bookings' => function ($q) {
                 $q->with('room')
-                  ->whereNotIn('status', ['cancelled', 'rejected', 'expired', 'completed'])
-                  ->latest();
+                    ->whereNotIn('status', ['cancelled', 'rejected', 'expired', 'completed'])
+                    ->latest();
             }])
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->where('name', 'like', "%{$this->search}%")
-                      ->orWhere('email', 'like', "%{$this->search}%")
-                      ->orWhere('phone', 'like', "%{$this->search}%");
+                        ->orWhere('email', 'like', "%{$this->search}%")
+                        ->orWhere('phone', 'like', "%{$this->search}%");
                 });
             })
             ->latest()

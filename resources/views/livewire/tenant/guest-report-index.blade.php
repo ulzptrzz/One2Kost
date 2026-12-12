@@ -41,12 +41,7 @@
         </div>
     @endteleport
 
-    @if(session()->has('success'))
-        <div class="p-3.5 rounded-xl bg-[#EBF2E6] text-[#3F5E30] text-xs font-medium flex items-center gap-2.5">
-            <svg class="w-4 h-4 text-[#5B8552] shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <div>{{ session('success') }}</div>
-        </div>
-    @endif
+    <x-toast-flash />
 
     <!-- LIST LAPORAN TAMU -->
     <div class="bg-[#FAF6EE] rounded-2xl shadow-[0_1px_3px_rgba(45,35,28,0.06)] overflow-hidden">
@@ -138,7 +133,7 @@
                         </button>
                     </div>
 
-                    <form wire:submit.prevent="submitGuestReport" class="p-5 space-y-4 text-xs text-[#2D231C] overflow-y-auto flex-1">
+                    <form wire:submit.prevent="submitGuestReport" class="p-5 space-y-4 text-xs text-[#2D231C] overflow-y-auto flex-1 [scrollbar-width:thin] [scrollbar-color:rgba(166,123,91,0.35)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#A67B5B]/35 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#A67B5B]/65 [&::-webkit-scrollbar-button]:hidden">
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
@@ -167,9 +162,126 @@
                                 @error('visitDate') <span class="text-xs text-[#9E4735] mt-1 block">{{ $message }}</span> @enderror
                             </div>
 
-                            <div>
+                            <div
+                                class="relative"
+                                x-data="{
+                                    open: false,
+                                    hour: '19',
+                                    minute: '00',
+                                    hours: Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')),
+                                    minutes: Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')),
+                                    init() {
+                                        this.syncFromWire(this.$wire.visitTime);
+                                        this.$watch('$wire.visitTime', (val) => this.syncFromWire(val));
+                                    },
+                                    syncFromWire(val) {
+                                        if (typeof val === 'string' && /^\d{2}:\d{2}$/.test(val.trim())) {
+                                            const parts = val.trim().split(':');
+                                            this.hour = parts[0];
+                                            this.minute = parts[1];
+                                        }
+                                    },
+                                    get formatted() {
+                                        return `${this.hour}:${this.minute}`;
+                                    },
+                                    selectHour(h) {
+                                        this.hour = h;
+                                        this.$wire.set('visitTime', this.formatted, false);
+                                    },
+                                    selectMinute(m) {
+                                        this.minute = m;
+                                        this.$wire.set('visitTime', this.formatted, false);
+                                    },
+                                    toggle() {
+                                        this.open = !this.open;
+                                        if (this.open) {
+                                            this.$nextTick(() => {
+                                                this.$refs.hourList?.querySelector(`[data-hour='${this.hour}']`)?.scrollIntoView({ block: 'center' });
+                                                this.$refs.minuteList?.querySelector(`[data-minute='${this.minute}']`)?.scrollIntoView({ block: 'center' });
+                                            });
+                                        }
+                                    }
+                                }"
+                                @click.outside="open = false"
+                                @keydown.escape.window="open = false"
+                            >
                                 <label class="block text-xs font-medium text-[#2D231C] mb-1">Jam Berkunjung <span class="text-[#9E4735]">*</span></label>
-                                <input type="text" wire:model="visitTime" placeholder="Contoh: 19:00 - 22:00 WIB" class="w-full px-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] placeholder-[#7A6A5C] text-xs tabular-nums outline-none focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/30">
+                                <input type="hidden" name="visit_time" :value="formatted">
+                                <button
+                                    type="button"
+                                    @click="toggle()"
+                                    aria-label="Pilih jam berkunjung"
+                                    :aria-expanded="open"
+                                    class="w-full px-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 hover:bg-[#FAF6EE] text-[#2D231C] text-xs tabular-nums flex items-center justify-between gap-2 outline-none focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/30 transition-colors cursor-pointer"
+                                >
+                                    <span class="font-medium" x-text="formatted"></span>
+                                    <svg class="w-4 h-4 text-[#7A6A5C] shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </button>
+
+                                <div
+                                    x-show="open"
+                                    x-cloak
+                                    x-transition:enter="transition-[transform,opacity] ease-out duration-150"
+                                    x-transition:enter-start="opacity-0 -translate-y-1"
+                                    x-transition:enter-end="opacity-100 translate-y-0"
+                                    x-transition:leave="transition-[transform,opacity] ease-in duration-100"
+                                    x-transition:leave-start="opacity-100 translate-y-0"
+                                    x-transition:leave-end="opacity-0 -translate-y-1"
+                                    class="absolute left-0 right-0 mt-1.5 rounded-xl bg-[#FAF6EE] border border-[#2D231C]/10 shadow-[0_8px_24px_rgba(45,35,28,0.12)] p-3 z-50"
+                                >
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <div class="text-xs font-medium text-[#7A6A5C] text-center pb-1.5 border-b border-[#2D231C]/8">Jam</div>
+                                            <div
+                                                x-ref="hourList"
+                                                class="mt-1.5 h-36 overflow-y-auto space-y-1 pr-1 [scrollbar-width:thin] [scrollbar-color:rgba(166,123,91,0.35)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#A67B5B]/35 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#A67B5B]/65 [&::-webkit-scrollbar-button]:hidden"
+                                            >
+                                                <template x-for="h in hours" :key="h">
+                                                    <button
+                                                        type="button"
+                                                        :data-hour="h"
+                                                        @click="selectHour(h)"
+                                                        class="w-full py-1.5 rounded-lg text-xs text-center tabular-nums transition-colors cursor-pointer"
+                                                        :class="hour === h ? 'bg-[#A67B5B] text-[#FAF6EE] font-semibold' : 'text-[#5C402C] hover:bg-[#EFE4D4] font-medium'"
+                                                        x-text="h"
+                                                    ></button>
+                                                </template>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div class="text-xs font-medium text-[#7A6A5C] text-center pb-1.5 border-b border-[#2D231C]/8">Menit</div>
+                                            <div
+                                                x-ref="minuteList"
+                                                class="mt-1.5 h-36 overflow-y-auto space-y-1 pr-1 [scrollbar-width:thin] [scrollbar-color:rgba(166,123,91,0.35)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#A67B5B]/35 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#A67B5B]/65 [&::-webkit-scrollbar-button]:hidden"
+                                            >
+                                                <template x-for="m in minutes" :key="m">
+                                                    <button
+                                                        type="button"
+                                                        :data-minute="m"
+                                                        @click="selectMinute(m)"
+                                                        class="w-full py-1.5 rounded-lg text-xs text-center tabular-nums transition-colors cursor-pointer"
+                                                        :class="minute === m ? 'bg-[#A67B5B] text-[#FAF6EE] font-semibold' : 'text-[#5C402C] hover:bg-[#EFE4D4] font-medium'"
+                                                        x-text="m"
+                                                    ></button>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-2.5 pt-2 border-t border-[#2D231C]/8 flex items-center justify-between">
+                                        <span class="text-xs font-semibold text-[#2D231C] tabular-nums" x-text="formatted"></span>
+                                        <button
+                                            type="button"
+                                            @click="open = false"
+                                            class="px-2.5 py-1 rounded-lg bg-[#A67B5B] hover:bg-[#8F6547] text-[#FAF6EE] text-xs font-semibold transition-colors cursor-pointer"
+                                        >
+                                            Selesai
+                                        </button>
+                                    </div>
+                                </div>
                                 @error('visitTime') <span class="text-xs text-[#9E4735] mt-1 block">{{ $message }}</span> @enderror
                             </div>
                         </div>

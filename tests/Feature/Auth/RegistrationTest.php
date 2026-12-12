@@ -15,7 +15,7 @@ test('registration screen can be rendered', function () {
 test('new users can register', function () {
     $response = $this->post(route('register.store'), [
         'name' => 'John Doe',
-        'email' => 'test@example.com',
+        'email' => 'test@gmail.com',
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
@@ -24,4 +24,19 @@ test('new users can register', function () {
         ->assertRedirect(route('dashboard', absolute: false));
 
     $this->assertAuthenticated();
+});
+
+test('registration rejects non-gmail email addresses', function () {
+    $response = $this->post(route('register.store'), [
+        'name' => 'John Doe',
+        'email' => 'test@yahoo.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $response->assertSessionHasErrors([
+        'email' => 'Email harus menggunakan @gmail.com',
+    ]);
+
+    $this->assertGuest();
 });

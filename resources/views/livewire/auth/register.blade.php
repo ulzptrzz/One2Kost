@@ -36,7 +36,7 @@
                        value="{{ old('email') }}"
                        required
                        autocomplete="email"
-                       placeholder="nama@email.com"
+                       placeholder="nama@gmail.com"
                        class="w-full px-3.5 py-2.5 rounded-lg border border-[#2D231C]/10 bg-[#FAF6EE] text-sm text-[#2D231C] placeholder-[#7A6A5C] focus:ring-2 focus:ring-[#A67B5B]/30 focus:border-[#A67B5B] outline-none transition-colors">
                 @error('email')
                     <p class="mt-1 text-xs text-[#9E4735]">{{ $message }}</p>

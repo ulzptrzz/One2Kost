@@ -10,46 +10,65 @@ use App\Models\Slider;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class LandingPage extends Component
 {
     // Filter properties
     public $search = '';
+
     public $filterType = '';
+
     public $filterStatus = '';
+
     public $filterPriceMax = '';
 
     // Detail Room Modal
     public bool $showRoomDetailModal = false;
+
     public ?Room $detailRoom = null;
 
     // Selected Room for booking
     public ?int $selectedRoomId = null;
+
     public bool $showBookingModal = false;
 
     // Booking form fields
     public $startDate = '';
+
     public $durationMonths = 1;
+
     public $rentalType = 'monthly';
+
     public $paymentScheme = 'full'; // 'full' or 'dp'
+
     public $notes = '';
 
     // Conflict & Waiting list states
     public $hasConflict = false;
+
     public $conflictMessage = '';
+
     public $currentOccupantEndDate = '';
+
     public $isWaitingList = false;
+
     public $waitingListExplanation = '';
 
     // Calculated amounts
     public $calculatedEndDate = '';
+
     public $calculatedTotalPrice = 0;
+
     public $calculatedDpAmount = 0;
+
     public $calculatedRemainingAmount = 0;
 
     // Success State
     public $bookingSuccess = false;
+
     public $createdBooking = null;
 
     protected $rules = [
@@ -60,7 +79,7 @@ class LandingPage extends Component
 
     public function getSelectedRoomProperty(): ?Room
     {
-        if (!$this->selectedRoomId) {
+        if (! $this->selectedRoomId) {
             return null;
         }
 
@@ -72,11 +91,18 @@ class LandingPage extends Component
         $this->startDate = Carbon::now('Asia/Jakarta')->addDay()->toDateString();
     }
 
+    #[On('update-room-search')]
+    public function updateSearch(string $keyword = ''): void
+    {
+        $this->search = trim($keyword);
+    }
+
     protected function ensureProfileReadyForBooking($roomId): bool
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             session()->put('intended_room_id', $roomId);
             $this->redirectRoute('login');
+
             return false;
         }
 
@@ -84,13 +110,15 @@ class LandingPage extends Component
 
         if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
             session()->flash('booking_error', 'Akun Pengelola (Admin) tidak dapat melakukan booking kamar. Gunakan akun penyewa.');
+
             return false;
         }
 
-        if (method_exists($user, 'hasCompleteProfile') && !$user->hasCompleteProfile()) {
+        if (method_exists($user, 'hasCompleteProfile') && ! $user->hasCompleteProfile()) {
             session()->flash('incomplete_profile_popup', true);
             session()->put('pending_booking_room_id', $roomId);
             $this->redirectRoute('tenant.profile', ['incomplete' => 1]);
+
             return false;
         }
 
@@ -131,7 +159,7 @@ class LandingPage extends Component
 
     public function bookFromDetail($roomId)
     {
-        if (!$this->ensureProfileReadyForBooking($roomId)) {
+        if (! $this->ensureProfileReadyForBooking($roomId)) {
             return;
         }
 
@@ -143,7 +171,7 @@ class LandingPage extends Component
     public function openBookingModal($roomId)
     {
         try {
-            if (!$this->ensureProfileReadyForBooking($roomId)) {
+            if (! $this->ensureProfileReadyForBooking($roomId)) {
                 return;
             }
 
@@ -155,13 +183,13 @@ class LandingPage extends Component
             $this->bookingSuccess = false;
             $this->createdBooking = null;
 
-            if (!$this->startDate) {
+            if (! $this->startDate) {
                 $this->startDate = Carbon::now('Asia/Jakarta')->addDay()->toDateString();
             }
 
             $this->calculateSchedule();
         } catch (\Throwable $e) {
-            Log::error('Gagal membuka modal booking: ' . $e->getMessage(), [
+            Log::error('Gagal membuka modal booking: '.$e->getMessage(), [
                 'room_id' => $roomId,
                 'user_id' => auth()->id(),
             ]);
@@ -202,7 +230,7 @@ class LandingPage extends Component
     public function calculateSchedule()
     {
         $room = $this->selectedRoom;
-        if (!$room || !$this->startDate) {
+        if (! $room || ! $this->startDate) {
             return;
         }
 
@@ -250,7 +278,7 @@ class LandingPage extends Component
                 }
             }
         } catch (\Throwable $e) {
-            Log::warning('Gagal menghitung jadwal sewa: ' . $e->getMessage());
+            Log::warning('Gagal menghitung jadwal sewa: '.$e->getMessage());
         }
     }
 
@@ -260,12 +288,13 @@ class LandingPage extends Component
             $room = $this->selectedRoom;
             $roomId = $room?->id;
 
-            if (!$roomId) {
+            if (! $roomId) {
                 session()->flash('booking_error', 'Kamar belum dipilih. Silakan tutup dan buka kembali formulir sewa.');
+
                 return;
             }
 
-            if (!$this->ensureProfileReadyForBooking($roomId)) {
+            if (! $this->ensureProfileReadyForBooking($roomId)) {
                 return;
             }
 
@@ -276,6 +305,7 @@ class LandingPage extends Component
 
             if ($start->lt($todayWib)) {
                 $this->addError('startDate', 'Tanggal mulai sewa tidak boleh sebelum hari ini.');
+
                 return;
             }
 
@@ -283,13 +313,14 @@ class LandingPage extends Component
 
             if ($this->hasConflict) {
                 session()->flash('booking_error', $this->conflictMessage);
+
                 return;
             }
 
             $months = max(1, (int) $this->durationMonths);
             $end = $start->copy()->addMonths($months);
 
-            $bookingCode = 'TMS-' . strtoupper(Str::random(3)) . '-' . rand(1000, 9999);
+            $bookingCode = 'TMS-'.strtoupper(Str::random(3)).'-'.rand(1000, 9999);
             $initialStatus = $this->isWaitingList ? 'waiting_renewal_confirmation' : 'pending_payment';
 
             $booking = Booking::create([
@@ -311,10 +342,10 @@ class LandingPage extends Component
 
             $this->createdBooking = $booking;
             $this->bookingSuccess = true;
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {
-            Log::error('Error submitBooking di LandingPage: ' . $e->getMessage(), [
+            Log::error('Error submitBooking di LandingPage: '.$e->getMessage(), [
                 'room_id' => $this->selectedRoomId,
                 'user_id' => auth()->id(),
                 'trace' => $e->getTraceAsString(),
@@ -322,7 +353,7 @@ class LandingPage extends Component
 
             session()->flash(
                 'booking_error',
-                'Gagal menyimpan pengajuan sewa: ' . $e->getMessage()
+                'Gagal menyimpan pengajuan sewa: '.$e->getMessage()
             );
         }
     }
@@ -334,12 +365,14 @@ class LandingPage extends Component
 
         $query = Room::query();
 
-        if ($this->search) {
-            $query->where(function ($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('room_number', 'like', '%' . $this->search . '%')
-                    ->orWhereHas('roomType', function ($rt) {
-                        $rt->where('name', 'like', '%' . $this->search . '%');
+        $searchTerm = trim((string) $this->search);
+
+        if ($searchTerm !== '') {
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('name', 'like', '%'.$searchTerm.'%')
+                    ->orWhere('room_number', 'like', '%'.$searchTerm.'%')
+                    ->orWhereHas('roomType', function ($rt) use ($searchTerm) {
+                        $rt->where('name', 'like', '%'.$searchTerm.'%');
                     });
             });
         }

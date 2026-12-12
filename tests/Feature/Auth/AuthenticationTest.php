@@ -56,6 +56,19 @@ test('users with two factor enabled are redirected to two factor challenge', fun
     $this->assertGuest();
 });
 
+test('users can not authenticate with non-gmail email address', function () {
+    $response = $this->post(route('login.store'), [
+        'email' => 'admin@kost.com',
+        'password' => 'password',
+    ]);
+
+    $response->assertSessionHasErrors([
+        'email' => 'Email harus menggunakan @gmail.com',
+    ]);
+
+    $this->assertGuest();
+});
+
 test('users can logout', function () {
     $user = User::factory()->create();
 

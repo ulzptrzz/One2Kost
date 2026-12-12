@@ -6,7 +6,6 @@ use App\Livewire\LandingPage;
 use App\Models\Booking;
 use App\Models\Room;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -58,8 +57,8 @@ class TenantManagementSystemTest extends TestCase
 
     public function test_admin_can_access_admin_dashboard_but_tenant_cannot(): void
     {
-        $admin = User::where('email', 'admin@kost.com')->first();
-        $tenant = User::where('email', 'penyewa@kost.com')->first();
+        $admin = User::where('email', 'admin@gmail.com')->first();
+        $tenant = User::where('email', 'penyewa@gmail.com')->first();
 
         // Admin access
         $this->actingAs($admin)
@@ -75,7 +74,7 @@ class TenantManagementSystemTest extends TestCase
 
     public function test_tenant_dashboard_displays_dp_remaining_alert_for_budi(): void
     {
-        $budi = User::where('email', 'budi@kost.com')->first();
+        $budi = User::where('email', 'budi@gmail.com')->first();
         $this->assertNotNull($budi);
 
         // Budi has a booking with dp_paid and remaining_amount = 900,000
