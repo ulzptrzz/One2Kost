@@ -882,58 +882,70 @@
 
     <!-- SECTION FASILITAS KOST-->
     <section id="keunggulan" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-[#FAF6EE] rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 sm:mb-7">
             <div>
                 <h2 class="text-xl sm:text-2xl font-semibold text-[#2D231C] tracking-tight">Fasilitas Kost</h2>
                 <p class="text-xs sm:text-sm text-[#5C402C] mt-1">Kenyamanan bersama untuk seluruh penghuni</p>
             </div>
+        </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
-                <div class="space-y-1.5">
-                    <div class="flex items-center gap-2.5">
-                        <svg class="w-4 h-4 text-[#A67B5B] shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
+                <div class="flex items-center gap-3 mb-2.5">
+                    <div
+                        class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <h4 class="text-sm font-semibold text-[#2D231C]">Akses 24 Jam</h4>
                     </div>
-                    <p class="text-xs text-[#5C402C] leading-relaxed">Gerbang kartu & CCTV aktif sepanjang hari</p>
+                    <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">Akses 24 Jam</h4>
                 </div>
+                <p class="text-xs text-[#5C402C] leading-relaxed">Gerbang kartu & CCTV aktif sepanjang hari</p>
+            </div>
 
-                <div class="space-y-1.5">
-                    <div class="flex items-center gap-2.5">
-                        <svg class="w-4 h-4 text-[#A67B5B] shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
+                <div class="flex items-center gap-3 mb-2.5">
+                    <div
+                        class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
                         </svg>
-                        <h4 class="text-sm font-semibold text-[#2D231C]">WiFi Tiap Lantai</h4>
                     </div>
-                    <p class="text-xs text-[#5C402C] leading-relaxed">Koneksi fiber stabil untuk kerja & kuliah</p>
+                    <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">WiFi Tiap Lantai</h4>
                 </div>
+                <p class="text-xs text-[#5C402C] leading-relaxed">Koneksi fiber stabil untuk kerja & kuliah</p>
+            </div>
 
-                <div class="space-y-1.5">
-                    <div class="flex items-center gap-2.5">
-                        <svg class="w-4 h-4 text-[#A67B5B] shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
+                <div class="flex items-center gap-3 mb-2.5">
+                    <div
+                        class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
-                        <h4 class="text-sm font-semibold text-[#2D231C]">Perbaikan Cepat</h4>
                     </div>
-                    <p class="text-xs text-[#5C402C] leading-relaxed">Lapor kendala kamar langsung dari akun</p>
+                    <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">Perbaikan Cepat</h4>
                 </div>
+                <p class="text-xs text-[#5C402C] leading-relaxed">Lapor kendala kamar langsung dari akun</p>
+            </div>
 
-                <div class="space-y-1.5">
-                    <div class="flex items-center gap-2.5">
-                        <svg class="w-4 h-4 text-[#A67B5B] shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
+                <div class="flex items-center gap-3 mb-2.5">
+                    <div
+                        class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
-                        <h4 class="text-sm font-semibold text-[#2D231C]">Bisa DP 50%</h4>
                     </div>
-                    <p class="text-xs text-[#5C402C] leading-relaxed">Booking kamar lebih awal dengan uang muka</p>
+                    <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">Bisa DP 50%</h4>
                 </div>
+                <p class="text-xs text-[#5C402C] leading-relaxed">Booking kamar lebih awal dengan uang muka</p>
             </div>
         </div>
     </section>
