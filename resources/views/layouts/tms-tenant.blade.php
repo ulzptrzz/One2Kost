@@ -42,7 +42,7 @@
         {{ $slot }}
     </main>
 
-    <x-floating-toast :offset-bottom="true" />
+    <x-floating-toast />
     <x-bottom-nav />
     @livewireScripts
 </body>

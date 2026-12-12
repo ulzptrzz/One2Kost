@@ -37,7 +37,7 @@
                         @php
                             $initials = collect(explode(' ', $wb->user->name ?? 'C'))->take(2)->map(fn($w) => strtoupper(substr($w, 0, 1)))->implode('');
                         @endphp
-                        <tr class="hover:bg-[#F3ECE0]/50 transition-colors">
+                        <tr wire:key="waiting-row-{{ $wb->id }}" class="hover:bg-[#F3ECE0]/50 transition-colors">
                             <!-- Calon Penyewa -->
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">

@@ -37,7 +37,7 @@
                         @php
                             $currentBooking = $t->bookings->first();
                         @endphp
-                        <tr class="hover:bg-[#F3ECE0]/50 transition-colors">
+                        <tr wire:key="tenant-account-row-{{ $t->id }}" class="hover:bg-[#F3ECE0]/50 transition-colors">
                             <!-- Penyewa -->
                             <td class="px-6 py-4">
                                 <div>
@@ -102,8 +102,7 @@
                                         </svg>
                                     </button>
 
-                                    <button type="button" wire:click="deleteAccount({{ $t->id }})"
-                                        wire:confirm="Yakin ingin menghapus akun {{ $t->name }}?"
+                                    <button type="button" wire:click="confirmDeleteAccount({{ $t->id }})"
                                         class="p-1.5 rounded-lg text-[#9E4735] hover:bg-[#F9E6E2] transition-colors cursor-pointer"
                                         title="Hapus Akun">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
@@ -209,7 +208,7 @@
                         </button>
                     </div>
 
-                    <form wire:submit="updateAccount" class="p-6 space-y-3.5">
+                    <form wire:key="tenant-edit-form-{{ $editingUserId }}" wire:submit.prevent="updateAccount" class="p-6 space-y-3.5">
                         <div>
                             <label class="block font-medium text-[#2D231C] mb-1">Nama Lengkap</label>
                             <input type="text" wire:model="name" class="w-full px-3.5 py-2 rounded-lg bg-[#F3ECE0]/70 border border-[#2D231C]/10 text-[#2D231C] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#A67B5B]/30">
@@ -244,6 +243,23 @@
                             <button type="submit" class="px-5 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold hover:bg-[#8F6547] transition-colors cursor-pointer">Simpan</button>
                         </div>
                     </form>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- MODAL KONFIRMASI HAPUS AKUN -->
+    @if($showDeleteModal)
+        <div class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+            <div class="fixed inset-0 bg-[#2D231C]/50 transition-opacity" wire:click="$set('showDeleteModal', false)"></div>
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative overflow-hidden rounded-2xl bg-[#FAF6EE] text-left shadow-[0_12px_32px_rgba(45,35,28,0.16)] sm:w-full sm:max-w-md p-6">
+                    <h3 class="text-sm font-semibold text-[#2D231C]">Hapus Akun Penyewa?</h3>
+                    <p class="text-xs text-[#7A6A5C] mt-1">Akun <strong class="font-semibold text-[#2D231C]">{{ $deleteUserLabel }}</strong> akan dihapus secara permanen dari sistem.</p>
+                    <div class="mt-5 pt-4 border-t border-[#2D231C]/8 flex items-center justify-end gap-2.5">
+                        <button type="button" wire:click="$set('showDeleteModal', false)" class="px-4 py-2 rounded-lg bg-[#EFE4D4] text-[#5C402C] font-semibold text-xs hover:bg-[#E2D6C3] transition-colors cursor-pointer">Batal</button>
+                        <button type="button" wire:click="deleteAccount" class="px-4 py-2 rounded-lg bg-[#9E4735] text-[#FAF6EE] font-semibold text-xs hover:bg-[#823829] transition-colors cursor-pointer">Ya, Hapus</button>
+                    </div>
                 </div>
             </div>
         </div>

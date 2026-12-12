@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PublicUploadController;
 use App\Livewire\Admin\BankAccountManagement;
 use App\Livewire\Admin\DamageManagement;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
@@ -26,6 +27,11 @@ use Illuminate\Validation\Rules\Password;
 
 // Public Landing Page
 Route::get('/', LandingPage::class)->name('home');
+
+// Public uploaded media route (serves files from storage/app/public/uploads or legacy public/uploads without 404 on Railway)
+Route::get('/uploads/{path}', PublicUploadController::class)
+    ->where('path', '.*')
+    ->name('uploads.public');
 
 // Direct Password Reset (tanpa kirim email)
 Route::post('/forgot-password', function (Request $request) {

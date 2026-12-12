@@ -34,7 +34,7 @@
                 </thead>
                 <tbody class="divide-y divide-[#2D231C]/8 text-[#2D231C]">
                     @forelse ($guests as $g)
-                        <tr class="hover:bg-[#F3ECE0]/50 transition-colors">
+                        <tr wire:key="guest-row-{{ $g->id }}" class="hover:bg-[#F3ECE0]/50 transition-colors">
                             <!-- Tamu & Hubungan / Kontak -->
                             <td class="px-6 py-4">
                                 <div>

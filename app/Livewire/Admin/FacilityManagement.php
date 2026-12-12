@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\Facility;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -12,17 +13,25 @@ class FacilityManagement extends Component
     use WithPagination;
 
     public string $search = '';
+
     public int $perPage = 10;
 
     public bool $showModal = false;
+
     public bool $isEdit = false;
+
     public ?int $facilityId = null;
+
     public string $name = '';
+
     public string $category = 'Furnitur';
+
     public bool $is_active = true;
 
     public bool $showDeleteModal = false;
+
     public ?int $deleteId = null;
+
     public string $deleteLabel = '';
 
     public function updatedSearch(): void
@@ -40,6 +49,7 @@ class FacilityManagement extends Component
         $this->reset(['facilityId', 'name']);
         $this->category = 'Furnitur';
         $this->is_active = true;
+        $this->resetValidation();
         $this->isEdit = false;
         $this->showModal = true;
     }
@@ -51,6 +61,7 @@ class FacilityManagement extends Component
         $this->name = $facility->name;
         $this->category = $facility->category ?? 'Umum';
         $this->is_active = (bool) $facility->is_active;
+        $this->resetValidation();
 
         $this->isEdit = true;
         $this->showModal = true;
@@ -59,7 +70,7 @@ class FacilityManagement extends Component
     public function saveFacility(): void
     {
         $this->validate([
-            'name' => 'required|string|max:100|unique:facilities,name,' . $this->facilityId,
+            'name' => ['required', 'string', 'max:100', Rule::unique('facilities', 'name')->ignore($this->facilityId)],
             'category' => 'nullable|string|max:50',
         ]);
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FileUploadService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -32,13 +33,9 @@ class Slider extends Model
 
     public function getImageUrlAttribute(): string
     {
-        if (!empty($this->image)) {
-            if (str_starts_with($this->image, 'http')) {
-                return $this->image;
-            }
-            return asset($this->image);
-        }
-
-        return 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1600&q=80';
+        return FileUploadService::url(
+            $this->image,
+            'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1600&q=80'
+        );
     }
 }

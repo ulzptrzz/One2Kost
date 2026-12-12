@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FileUploadService;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,7 +28,6 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -102,6 +102,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function guestReports()
     {
         return $this->hasMany(GuestReport::class)->latest();
+    }
+
+    public function getKtpImageUrlAttribute(): string
+    {
+        return FileUploadService::url($this->ktp_image);
     }
 
     /**

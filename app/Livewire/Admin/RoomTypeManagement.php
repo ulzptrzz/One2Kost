@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\RoomType;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -12,19 +13,29 @@ class RoomTypeManagement extends Component
     use WithPagination;
 
     public string $search = '';
+
     public int $perPage = 10;
 
     public bool $showModal = false;
+
     public bool $isEdit = false;
+
     public ?int $typeId = null;
+
     public string $name = '';
+
     public string $default_size = '3 x 4 m';
+
     public string $base_monthly_price = '';
+
     public string $description = '';
+
     public bool $is_active = true;
 
     public bool $showDeleteModal = false;
+
     public ?int $deleteId = null;
+
     public string $deleteLabel = '';
 
     public function updatedSearch(): void
@@ -42,6 +53,7 @@ class RoomTypeManagement extends Component
         $this->reset(['typeId', 'name', 'base_monthly_price', 'description']);
         $this->default_size = '3 x 4 m';
         $this->is_active = true;
+        $this->resetValidation();
         $this->isEdit = false;
         $this->showModal = true;
     }
@@ -55,6 +67,7 @@ class RoomTypeManagement extends Component
         $this->base_monthly_price = $type->base_monthly_price ? number_format((float) $type->base_monthly_price, 0, ',', '.') : '';
         $this->description = $type->description ?? '';
         $this->is_active = (bool) $type->is_active;
+        $this->resetValidation();
 
         $this->isEdit = true;
         $this->showModal = true;
@@ -67,7 +80,7 @@ class RoomTypeManagement extends Component
             : null;
 
         $this->validate([
-            'name' => 'required|string|max:50|unique:room_types,name,' . $this->typeId,
+            'name' => ['required', 'string', 'max:50', Rule::unique('room_types', 'name')->ignore($this->typeId)],
             'default_size' => 'nullable|string|max:50',
             'description' => 'nullable|string',
         ]);

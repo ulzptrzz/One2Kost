@@ -41,7 +41,7 @@
                 </thead>
                 <tbody class="divide-y divide-[#2D231C]/8 text-[#2D231C]">
                     @forelse($roomTypes as $type)
-                        <tr class="hover:bg-[#F3ECE0]/50 transition-colors">
+                        <tr wire:key="room-type-row-{{ $type->id }}" class="hover:bg-[#F3ECE0]/50 transition-colors">
                             <td class="px-5 py-3.5">
                                 <span class="font-semibold text-[#2D231C] block">{{ $type->name }}</span>
                                 <span class="text-xs text-[#7A6A5C] line-clamp-1 max-w-[240px]">{{ $type->description ?: '-' }}</span>
@@ -60,10 +60,10 @@
                             </td>
                             <td class="px-5 py-3.5 whitespace-nowrap text-right">
                                 <div class="inline-flex items-center gap-1">
-                                    <button wire:click="openEditModal({{ $type->id }})" class="p-1.5 text-[#7A6A5C] hover:text-[#2D231C] hover:bg-[#EFE4D4] rounded-lg transition-colors cursor-pointer" title="Edit Tipe">
+                                    <button type="button" wire:click="openEditModal({{ $type->id }})" class="p-1.5 text-[#7A6A5C] hover:text-[#2D231C] hover:bg-[#EFE4D4] rounded-lg transition-colors cursor-pointer" title="Edit Tipe">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                     </button>
-                                    <button wire:click="confirmDelete({{ $type->id }})" class="p-1.5 text-[#9E4735] hover:bg-[#F9E6E2] rounded-lg transition-colors cursor-pointer" title="Hapus Tipe">
+                                    <button type="button" wire:click="confirmDelete({{ $type->id }})" class="p-1.5 text-[#9E4735] hover:bg-[#F9E6E2] rounded-lg transition-colors cursor-pointer" title="Hapus Tipe">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
                                 </div>
@@ -124,7 +124,7 @@
                         </button>
                     </div>
 
-                    <form wire:submit.prevent="saveRoomType" class="p-5 space-y-4 text-xs text-[#2D231C]">
+                    <form wire:key="room-type-form-{{ $isEdit ? 'edit-'.$typeId : 'create' }}" wire:submit.prevent="saveRoomType" class="p-5 space-y-4 text-xs text-[#2D231C]">
                         <div>
                             <label class="block text-xs font-medium text-[#2D231C] mb-1">Nama Tipe Kamar <span class="text-[#9E4735]">*</span></label>
                             <input type="text" wire:model="name" placeholder="Contoh: Standard, Deluxe, VIP" class="w-full px-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] text-xs outline-none focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/30">
@@ -139,7 +139,7 @@
                             <div>
                                 <label class="block text-xs font-medium text-[#2D231C] mb-1">Harga Dasar / Bln (Opsional)</label>
                                 <input type="text" inputmode="numeric" wire:model="base_monthly_price"
-                                       x-on:input="let raw = $el.value.replace(/\D/g, ''); $el.value = raw ? Number(raw).toLocaleString('id-ID') : '';"
+                                       x-on:input="let raw = $el.value.replace(/\D/g, ''); $el.value = raw ? Number(raw).toLocaleString('id-ID') : ''; $wire.set('base_monthly_price', $el.value, false);"
                                        placeholder="1.500.000"
                                        class="w-full px-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] font-semibold text-xs tabular-nums outline-none focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/30">
                             </div>

@@ -64,7 +64,7 @@
                         @php
                             $initials = collect(explode(' ', $p->user->name ?? 'P'))->take(2)->map(fn($w) => strtoupper(substr($w, 0, 1)))->implode('');
                         @endphp
-                        <tr class="hover:bg-[#F3ECE0]/50 transition-colors">
+                        <tr wire:key="payment-row-{{ $p->id }}" class="hover:bg-[#F3ECE0]/50 transition-colors">
                             <!-- Penyewa & Pengirim -->
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">

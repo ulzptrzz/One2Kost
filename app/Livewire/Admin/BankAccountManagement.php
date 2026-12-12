@@ -11,17 +11,32 @@ class BankAccountManagement extends Component
     use WithPagination;
 
     public string $search = '';
+
     public int $perPage = 10;
 
     public bool $showBankModal = false;
+
     public bool $isBankEdit = false;
+
     public ?int $bankId = null;
+
     public string $bank_name = 'BCA';
+
     public string $account_number = '';
+
     public string $account_holder = '';
+
     public string $branch = '';
+
     public string $instructions = '';
+
     public bool $is_active = true;
+
+    public bool $showDeleteModal = false;
+
+    public ?int $deleteBankId = null;
+
+    public string $deleteBankLabel = '';
 
     public function updatedSearch(): void
     {
@@ -38,6 +53,7 @@ class BankAccountManagement extends Component
         $this->reset(['bankId', 'account_number', 'account_holder', 'branch', 'instructions']);
         $this->bank_name = 'BCA';
         $this->is_active = true;
+        $this->resetValidation();
         $this->isBankEdit = false;
         $this->showBankModal = true;
     }
@@ -52,6 +68,7 @@ class BankAccountManagement extends Component
         $this->branch = $bank->branch ?? '';
         $this->instructions = $bank->instructions ?? '';
         $this->is_active = (bool) $bank->is_active;
+        $this->resetValidation();
 
         $this->isBankEdit = true;
         $this->showBankModal = true;
@@ -87,10 +104,26 @@ class BankAccountManagement extends Component
         $this->showBankModal = false;
     }
 
-    public function deleteBank(int $id): void
+    public function confirmDeleteBank(int $id): void
     {
-        BankAccount::findOrFail($id)->delete();
-        session()->flash('success', 'Rekening bank berhasil dihapus.');
+        $bank = BankAccount::findOrFail($id);
+        $this->deleteBankId = $bank->id;
+        $this->deleteBankLabel = "{$bank->bank_name} - {$bank->account_number}";
+        $this->showDeleteModal = true;
+    }
+
+    public function deleteBank(?int $id = null): void
+    {
+        $targetId = $id ?? $this->deleteBankId;
+
+        if ($targetId) {
+            BankAccount::findOrFail($targetId)->delete();
+            session()->flash('success', 'Rekening bank berhasil dihapus.');
+        }
+
+        $this->showDeleteModal = false;
+        $this->deleteBankId = null;
+        $this->deleteBankLabel = '';
     }
 
     public function render()

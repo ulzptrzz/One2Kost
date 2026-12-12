@@ -6,47 +6,67 @@ use App\Models\Facility;
 use App\Models\Room;
 use App\Models\RoomType;
 use App\Services\FileUploadService;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class RoomManagement extends Component
 {
-    use WithPagination, WithFileUploads;
+    use WithFileUploads, WithPagination;
 
     // Filters & Pagination
     public $search = '';
+
     public $filterType = '';
+
     public $filterStatus = '';
+
     public $perPage = 10;
 
     // Modal states
     public $showModal = false;
+
     public $isEdit = false;
+
     public $selectedRoomId = null;
 
     public $showDetailModal = false;
+
     public ?Room $detailRoom = null;
 
     public $showDeleteModal = false;
+
     public ?int $deleteRoomId = null;
+
     public string $deleteRoomLabel = '';
 
     // Form fields
     public $room_number = '';
+
     public $name = '';
+
     public $room_type = '';
+
     public $floor = 1;
+
     public $monthly_price = '';
+
     public $annual_price = '';
+
     public $size = '3 x 4 m';
+
     public $description = '';
+
     public $facilities = [];
+
     public $newFacility = '';
+
     public $status = 'available';
 
     // Multiple images
     public $imageFiles = [];
+
     public array $existingImages = [];
 
     public array $defaultFacilities = [
@@ -82,7 +102,7 @@ class RoomManagement extends Component
             ->pluck('name')
             ->toArray();
 
-        $baseList = !empty($dbFacilities) ? $dbFacilities : $this->defaultFacilities;
+        $baseList = ! empty($dbFacilities) ? $dbFacilities : $this->defaultFacilities;
 
         $this->allFacilities = array_values(array_unique(array_merge(
             $baseList,
@@ -97,13 +117,13 @@ class RoomManagement extends Component
 
     public function updatedRoomType($value): void
     {
-        if (!$this->isEdit && $value) {
+        if (! $this->isEdit && $value) {
             $type = RoomType::where('name', $value)->first();
             if ($type) {
                 if ($type->default_size) {
                     $this->size = $type->default_size;
                 }
-                if ($type->base_monthly_price && !$this->monthly_price) {
+                if ($type->base_monthly_price && ! $this->monthly_price) {
                     $this->monthly_price = number_format((float) $type->base_monthly_price, 0, ',', '.');
                 }
             }
@@ -121,7 +141,7 @@ class RoomManagement extends Component
         // Simpan ke master tabel facilities jika belum ada agar bisa direlasikan ke pivot
         $facilityModel = Facility::whereRaw('LOWER(name) = ?', [mb_strtolower($facility)])->first();
 
-        if (!$facilityModel) {
+        if (! $facilityModel) {
             $facilityModel = Facility::create([
                 'name' => $facility,
                 'category' => 'Umum',
@@ -131,11 +151,11 @@ class RoomManagement extends Component
 
         $finalName = $facilityModel->name;
 
-        if (!in_array($finalName, $this->allFacilities, true)) {
+        if (! in_array($finalName, $this->allFacilities, true)) {
             $this->allFacilities[] = $finalName;
         }
 
-        if (!in_array($finalName, $this->facilities, true)) {
+        if (! in_array($finalName, $this->facilities, true)) {
             $this->facilities[] = $finalName;
         }
 
@@ -155,7 +175,7 @@ class RoomManagement extends Component
     protected function rules()
     {
         return [
-            'room_number' => 'required|string|max:20|unique:rooms,room_number,' . $this->selectedRoomId,
+            'room_number' => ['required', 'string', 'max:20', Rule::unique('rooms', 'room_number')->ignore($this->selectedRoomId)],
             'name' => 'required|string|max:100',
             'room_type' => 'required|string|max:50',
             'floor' => 'required|integer|min:1',
@@ -180,7 +200,7 @@ class RoomManagement extends Component
         $this->reset([
             'selectedRoomId', 'room_number', 'name', 'room_type', 'floor',
             'monthly_price', 'annual_price', 'size', 'description', 'facilities',
-            'newFacility', 'status', 'imageFiles', 'existingImages'
+            'newFacility', 'status', 'imageFiles', 'existingImages',
         ]);
 
         $defaultType = RoomType::where('is_active', true)->orderBy('name')->first();
@@ -195,6 +215,7 @@ class RoomManagement extends Component
         $this->facilities = [];
 
         $this->syncRoomFacilities();
+        $this->resetValidation();
         $this->isEdit = false;
         $this->showModal = true;
     }
@@ -225,13 +246,14 @@ class RoomManagement extends Component
         }
         if (is_array($room->images)) {
             foreach ($room->images as $g) {
-                if ($g && !in_array($g, $imgs)) {
+                if ($g && ! in_array($g, $imgs)) {
                     $imgs[] = $g;
                 }
             }
         }
         $this->existingImages = $imgs;
         $this->imageFiles = [];
+        $this->resetValidation();
 
         $this->isEdit = true;
         $this->showModal = true;
@@ -260,7 +282,7 @@ class RoomManagement extends Component
 
         $allImages = $this->existingImages;
 
-        if (!empty($this->imageFiles)) {
+        if (! empty($this->imageFiles)) {
             foreach ($this->imageFiles as $file) {
                 $allImages[] = FileUploadService::upload($file, 'rooms');
             }
@@ -295,10 +317,10 @@ class RoomManagement extends Component
         if ($this->isEdit) {
             $room = Room::findOrFail($this->selectedRoomId);
             $room->update($data);
-            $message = "Kamar {$room->room_number} berhasil diperbarui!";
+            $message = "Kamar {$room->room_number} berhasil diperbarui.";
         } else {
             $room = Room::create($data);
-            $message = "Kamar {$room->room_number} baru berhasil ditambahkan!";
+            $message = "Kamar {$room->room_number} baru berhasil ditambahkan.";
         }
 
         // Sinkronisasi checklist fasilitas ke tabel pivot facility_room
@@ -344,10 +366,10 @@ class RoomManagement extends Component
 
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('room_number', 'like', '%' . $this->search . '%')
+                $q->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhere('room_number', 'like', '%'.$this->search.'%')
                     ->orWhereHas('roomType', function ($rt) {
-                        $rt->where('name', 'like', '%' . $this->search . '%');
+                        $rt->where('name', 'like', '%'.$this->search.'%');
                     });
             });
         }

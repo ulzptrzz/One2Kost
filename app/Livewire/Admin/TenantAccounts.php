@@ -37,6 +37,12 @@ class TenantAccounts extends Component
 
     public string $password = '';
 
+    public bool $showDeleteModal = false;
+
+    public ?int $deleteUserId = null;
+
+    public string $deleteUserLabel = '';
+
     public function updatedSearch(): void
     {
         $this->resetPage();
@@ -117,13 +123,29 @@ class TenantAccounts extends Component
         session()->flash('success', "Data akun {$user->name} berhasil diperbarui.");
     }
 
-    public function deleteAccount(int $userId): void
+    public function confirmDeleteAccount(int $userId): void
     {
         $user = User::where('role', 'tenant')->findOrFail($userId);
-        $userName = $user->name;
-        $user->delete();
+        $this->deleteUserId = $user->id;
+        $this->deleteUserLabel = $user->name;
+        $this->showDeleteModal = true;
+    }
 
-        session()->flash('success', "Akun {$userName} berhasil dihapus.");
+    public function deleteAccount(?int $userId = null): void
+    {
+        $targetId = $userId ?? $this->deleteUserId;
+
+        if ($targetId) {
+            $user = User::where('role', 'tenant')->findOrFail($targetId);
+            $userName = $user->name;
+            $user->delete();
+
+            session()->flash('success', "Akun {$userName} berhasil dihapus.");
+        }
+
+        $this->showDeleteModal = false;
+        $this->deleteUserId = null;
+        $this->deleteUserLabel = '';
     }
 
     public function render()

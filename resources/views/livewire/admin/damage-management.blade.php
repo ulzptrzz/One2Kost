@@ -36,7 +36,7 @@
                 </thead>
                 <tbody class="divide-y divide-[#2D231C]/8 text-[#2D231C]">
                     @forelse ($reports as $r)
-                        <tr class="hover:bg-[#F3ECE0]/50 transition-colors">
+                        <tr wire:key="damage-row-{{ $r->id }}" class="hover:bg-[#F3ECE0]/50 transition-colors">
                             <!-- Fasilitas & Foto Bukti -->
                             <td class="px-6 py-4 max-w-md">
                                 <div class="flex items-center gap-3">

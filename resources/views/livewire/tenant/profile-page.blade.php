@@ -98,7 +98,7 @@
                         </div>
                     @elseif ($existing_ktp_photo)
                         <div class="mt-2 flex items-center gap-2.5">
-                            <img src="{{ str_starts_with($existing_ktp_photo, 'http') ? $existing_ktp_photo : asset(ltrim($existing_ktp_photo, '/')) }}" alt="Foto KTP" class="h-10 w-16 object-cover rounded-lg">
+                            <img src="{{ \App\Services\FileUploadService::url($existing_ktp_photo) }}" alt="Foto KTP" class="h-10 w-16 object-cover rounded-lg">
                             <span class="text-xs text-[#7A6A5C]">Foto KTP tersimpan</span>
                         </div>
                     @endif

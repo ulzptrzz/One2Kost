@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FileUploadService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -36,14 +37,7 @@ class DamageReport extends Model
 
     public function getPhotoUrlAttribute(): string
     {
-        if (!empty($this->photo)) {
-            if (str_starts_with($this->photo, 'http')) {
-                return $this->photo;
-            }
-            return asset($this->photo);
-        }
-
-        return '';
+        return FileUploadService::url($this->photo);
     }
 
     public function getStatusLabelAttribute(): string

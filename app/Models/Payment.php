@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FileUploadService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -53,14 +54,7 @@ class Payment extends Model
 
     public function getProofImageUrlAttribute(): string
     {
-        if (!empty($this->proof_image)) {
-            if (str_starts_with($this->proof_image, 'http')) {
-                return $this->proof_image;
-            }
-            return asset($this->proof_image);
-        }
-
-        return '';
+        return FileUploadService::url($this->proof_image);
     }
 
     public function getStatusLabelAttribute(): string
@@ -89,6 +83,6 @@ class Payment extends Model
 
     public function getFormattedAmountAttribute(): string
     {
-        return 'Rp ' . number_format((float) $this->amount, 0, ',', '.');
+        return 'Rp '.number_format((float) $this->amount, 0, ',', '.');
     }
 }

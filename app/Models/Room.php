@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FileUploadService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -89,13 +90,13 @@ class Room extends Model
     {
         $paths = [];
 
-        if (!empty($this->main_image)) {
+        if (! empty($this->main_image)) {
             $paths[] = $this->main_image;
         }
 
         if (is_array($this->images)) {
             foreach ($this->images as $img) {
-                if (!empty($img) && !in_array($img, $paths)) {
+                if (! empty($img) && ! in_array($img, $paths)) {
                     $paths[] = $img;
                 }
             }
@@ -105,9 +106,10 @@ class Room extends Model
             return ['https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80'];
         }
 
-        return array_map(function ($path) {
-            return str_starts_with($path, 'http') ? $path : asset($path);
-        }, $paths);
+        return array_map(
+            fn (string $path): string => FileUploadService::url($path),
+            $paths
+        );
     }
 
     public function getMainImageUrlAttribute(): string
@@ -117,12 +119,12 @@ class Room extends Model
 
     public function getFormattedMonthlyPriceAttribute(): string
     {
-        return 'Rp ' . number_format((float) $this->monthly_price, 0, ',', '.');
+        return 'Rp '.number_format((float) $this->monthly_price, 0, ',', '.');
     }
 
     public function getFormattedAnnualPriceAttribute(): string
     {
-        return $this->annual_price ? 'Rp ' . number_format((float) $this->annual_price, 0, ',', '.') : '-';
+        return $this->annual_price ? 'Rp '.number_format((float) $this->annual_price, 0, ',', '.') : '-';
     }
 
     public function getStatusLabelAttribute(): string

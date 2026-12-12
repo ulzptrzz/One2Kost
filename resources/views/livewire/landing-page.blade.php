@@ -615,19 +615,19 @@
                 <div
                     class="relative z-10 w-full max-w-2xl max-h-[85dvh] flex flex-col overflow-hidden rounded-2xl bg-[#FAF6EE] text-left shadow-[0_12px_32px_rgba(45,35,28,0.16)]">
 
-                    <div class="px-5 py-3.5 bg-[#C29A78] text-[#FAF6EE] flex items-center justify-between gap-3 shrink-0">
+                    <div class="px-5 py-3.5 bg-[#A67B5B] text-[#FAF6EE] flex items-center justify-between gap-3 shrink-0">
                         <div class="min-w-0">
                             <span class="text-xs font-medium text-[#FAF6EE]/90 block">
                                 Pengajuan Sewa Kamar
                             </span>
-                            <h3 class="text-sm sm:text-base font-semibold text-[#FAF6EE] truncate">
+                            <h3 class="text-sm sm:text-base font-semibold text-[#FAF6EE] truncate tabular-nums">
                                 {{ $bookingRoom->name }} — Kamar {{ $bookingRoom->room_number }}
                             </h3>
                         </div>
                         <button type="button" wire:click="closeBookingModal"
                             class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] p-1 shrink-0 cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </button>
@@ -637,7 +637,7 @@
                         @if ($bookingSuccess && $createdBooking)
                             <div class="py-2 space-y-4">
                                 <div
-                                    class="inline-flex items-center px-3 py-1 rounded-md bg-[#EFE4D4] text-[#7A563C] text-xs font-semibold">
+                                    class="inline-flex items-center px-3 py-1 rounded-md bg-[#EFE4D4] text-[#5C402C] text-xs font-medium">
                                     Pengajuan Tercatat
                                 </div>
                                 <h4 class="text-lg font-semibold text-[#2D231C]">Booking Berhasil Dibuat</h4>
@@ -647,39 +647,35 @@
                                         penghuni saat ini mengonfirmasi tanggal keluar.
                                     @else
                                         Kode booking Anda adalah <span
-                                            class="font-mono font-semibold text-[#2D231C] bg-[#EFE4D4] px-2.5 py-0.5 rounded-md">{{ $createdBooking->booking_code }}</span>.
+                                            class="font-mono font-semibold text-[#5C402C] bg-[#EFE4D4] px-2.5 py-0.5 rounded-md tabular-nums">{{ $createdBooking->booking_code }}</span>.
                                         Silakan lanjutkan pembayaran melalui halaman pembayaran.
                                     @endif
                                 </p>
 
                                 <div class="p-4 rounded-xl bg-[#F3ECE0] text-xs space-y-2">
-                                    <div class="flex justify-between"><span class="text-[#7A6A5C]">Kamar</span>
-                                        <strong class="text-[#2D231C] font-semibold">{{ $bookingRoom->room_number }}
+                                    <div class="flex justify-between gap-3"><span class="text-[#8F6547]">Kamar</span>
+                                        <strong class="text-[#5C402C] font-semibold tabular-nums">{{ $bookingRoom->room_number }}
                                             ({{ $bookingRoom->room_type }})</strong>
                                     </div>
-                                    <div class="flex justify-between"><span class="text-[#7A6A5C]">Periode Sewa</span>
+                                    <div class="flex justify-between gap-3"><span class="text-[#8F6547]">Periode Sewa</span>
                                         <strong
-                                            class="text-[#2D231C] font-semibold tabular-nums">{{ $createdBooking->start_date->format('d M Y') }}
+                                            class="text-[#5C402C] font-semibold tabular-nums">{{ $createdBooking->start_date->format('d M Y') }}
                                             – {{ $createdBooking->end_date->format('d M Y') }}</strong>
                                     </div>
-                                    <div class="flex justify-between"><span class="text-[#7A6A5C]">Skema Bayar</span>
+                                    <div class="flex justify-between gap-3"><span class="text-[#8F6547]">Skema Bayar</span>
                                         <strong
-                                            class="text-[#2D231C] font-semibold">{{ $createdBooking->payment_scheme === 'dp' ? 'DP 50%' : 'Lunas' }}</strong>
+                                            class="text-[#5C402C] font-semibold">{{ $createdBooking->payment_scheme === 'dp' ? 'DP 50%' : 'Lunas' }}</strong>
                                     </div>
-                                    <div class="flex justify-between pt-2 border-t border-[#2D231C]/8"><span class="text-[#7A6A5C]">Total Biaya</span>
+                                    <div class="flex justify-between gap-3 pt-2 border-t border-[#E2D6C3]"><span class="text-[#8F6547]">Total Biaya</span>
                                         <strong
                                             class="text-[#2D231C] font-semibold tabular-nums">{{ $createdBooking->formatted_total_price }}</strong>
                                     </div>
                                 </div>
 
-                                <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                                <div class="pt-2 flex items-center justify-start">
                                     <a href="{{ route('tenant.payments') }}"
-                                        class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-xs text-center hover:bg-[#8F6547] transition-colors">
+                                        class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-xs hover:bg-[#8F6547] transition-colors">
                                         Lanjut ke Pembayaran
-                                    </a>
-                                    <a href="{{ route('tenant.history') }}"
-                                        class="px-4 py-2 rounded-lg bg-[#F3ECE0] text-[#5C402C] font-semibold text-xs text-center hover:bg-[#EFE4D4] transition-colors">
-                                        Lihat Riwayat Booking
                                     </a>
                                 </div>
                             </div>

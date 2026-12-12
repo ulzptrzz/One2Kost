@@ -48,7 +48,7 @@
                 <tbody class="divide-y divide-[#2D231C]/8 text-[#2D231C]">
                     @forelse($rooms as $room)
                         @php $photoCount = count($room->all_images_urls); @endphp
-                        <tr class="hover:bg-[#F3ECE0]/50 transition-colors">
+                        <tr wire:key="room-row-{{ $room->id }}" class="hover:bg-[#F3ECE0]/50 transition-colors">
                             <td class="px-5 py-3.5">
                                 <div class="flex items-center gap-3">
                                     <div class="relative shrink-0">
@@ -109,7 +109,7 @@
 
                             <td class="px-5 py-3.5 whitespace-nowrap text-right">
                                 <div class="inline-flex items-center gap-1">
-                                    <button wire:click="openDetailModal({{ $room->id }})"
+                                    <button type="button" wire:click="openDetailModal({{ $room->id }})"
                                         class="p-1.5 text-[#7A6A5C] hover:text-[#2D231C] hover:bg-[#EFE4D4] rounded-lg transition-colors cursor-pointer"
                                         title="Lihat Detail Kamar">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
@@ -120,7 +120,7 @@
                                         </svg>
                                     </button>
 
-                                    <button wire:click="openEditModal({{ $room->id }})"
+                                    <button type="button" wire:click="openEditModal({{ $room->id }})"
                                         class="p-1.5 text-[#7A6A5C] hover:text-[#2D231C] hover:bg-[#EFE4D4] rounded-lg transition-colors cursor-pointer"
                                         title="Edit Kamar">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
@@ -129,7 +129,7 @@
                                         </svg>
                                     </button>
 
-                                    <button wire:click="confirmDelete({{ $room->id }})"
+                                    <button type="button" wire:click="confirmDelete({{ $room->id }})"
                                         class="p-1.5 text-[#9E4735] hover:bg-[#F9E6E2] rounded-lg transition-colors cursor-pointer"
                                         title="Hapus Kamar">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
@@ -401,7 +401,7 @@
                         </button>
                     </div>
 
-                    <form wire:submit.prevent="saveRoom" class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto text-[#2D231C]">
+                    <form wire:key="room-form-{{ $isEdit ? 'edit-'.$selectedRoomId : 'create' }}" wire:submit.prevent="saveRoom" class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto text-[#2D231C]">
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
@@ -468,7 +468,7 @@
                                     <span
                                         class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#7A6A5C] pointer-events-none">Rp</span>
                                     <input type="text" inputmode="numeric" wire:model="monthly_price"
-                                        x-on:input="let raw = $el.value.replace(/\D/g, ''); $el.value = raw ? Number(raw).toLocaleString('id-ID') : '';"
+                                        x-on:input="let raw = $el.value.replace(/\D/g, ''); $el.value = raw ? Number(raw).toLocaleString('id-ID') : ''; $wire.set('monthly_price', $el.value, false);"
                                         placeholder="1.500.000"
                                         class="w-full pl-9 pr-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] font-semibold text-xs tabular-nums outline-none focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/30">
                                 </div>
@@ -484,7 +484,7 @@
                                     <span
                                         class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#7A6A5C] pointer-events-none">Rp</span>
                                     <input type="text" inputmode="numeric" wire:model="annual_price"
-                                        x-on:input="let raw = $el.value.replace(/\D/g, ''); $el.value = raw ? Number(raw).toLocaleString('id-ID') : '';"
+                                        x-on:input="let raw = $el.value.replace(/\D/g, ''); $el.value = raw ? Number(raw).toLocaleString('id-ID') : ''; $wire.set('annual_price', $el.value, false);"
                                         placeholder="16.500.000"
                                         class="w-full pl-9 pr-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] font-semibold text-xs tabular-nums outline-none focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/30">
                                 </div>
@@ -527,7 +527,7 @@
                             <div
                                 class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-[#F3ECE0] rounded-xl items-center">
                                 @foreach ($allFacilities as $fac)
-                                    <label
+                                    <label wire:key="facility-opt-{{ md5($fac) }}"
                                         class="flex items-center gap-2 text-xs text-[#2D231C] cursor-pointer select-none">
                                         <input type="checkbox" wire:model.live="facilities"
                                             value="{{ $fac }}"
@@ -585,8 +585,8 @@
                                         saat ini ({{ count($existingImages) }}):</span>
                                     <div class="grid grid-cols-4 gap-2">
                                         @foreach ($existingImages as $idx => $img)
-                                            <div class="relative rounded-lg overflow-hidden">
-                                                <img src="{{ str_starts_with($img, 'http') ? $img : asset($img) }}"
+                                            <div wire:key="existing-room-img-{{ $idx }}-{{ md5($img) }}" class="relative rounded-lg overflow-hidden">
+                                                <img src="{{ \App\Services\FileUploadService::url($img) }}"
                                                     alt="Foto Kamar" class="h-20 w-full object-cover">
                                                 @if ($idx === 0)
                                                     <span

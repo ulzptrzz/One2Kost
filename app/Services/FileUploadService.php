@@ -2,30 +2,84 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class FileUploadService
 {
     /**
-     * Upload and save a file directly into public/uploads/{folder}
-     * without relying on storage:link.
+     * Store an uploaded file on the public disk under uploads/{folder}
+     * and return a clean relative path served publicly via /uploads/{folder}/{filename}.
      */
     public static function upload($file, string $folder): string
     {
-        $targetDir = public_path('uploads/' . $folder);
-        if (!file_exists($targetDir)) {
-            mkdir($targetDir, 0755, true);
+        $cleanFolder = trim(str_replace(['..', '\\'], ['', '/'], $folder), '/');
+        $extension = strtolower((string) ($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg'));
+        $filename = time().'_'.Str::random(10).'.'.$extension;
+        $directory = 'uploads/'.$cleanFolder;
+
+        if (method_exists($file, 'storeAs')) {
+            $storedPath = $file->storeAs($directory, $filename, 'public');
+
+            if (is_string($storedPath) && $storedPath !== '') {
+                return ltrim($storedPath, '/');
+            }
         }
 
-        $extension = $file->getClientOriginalExtension() ?: 'jpg';
-        $filename = time() . '_' . Str::random(10) . '.' . $extension;
+        $relativePath = $directory.'/'.$filename;
+        $realPath = method_exists($file, 'getRealPath') ? $file->getRealPath() : null;
 
-        if (method_exists($file, 'getRealPath') && file_exists($file->getRealPath())) {
-            copy($file->getRealPath(), $targetDir . DIRECTORY_SEPARATOR . $filename);
-        } elseif (method_exists($file, 'move')) {
-            $file->move($targetDir, $filename);
+        if (is_string($realPath) && is_file($realPath)) {
+            Storage::disk('public')->put($relativePath, file_get_contents($realPath));
+
+            return $relativePath;
         }
 
-        return 'uploads/' . $folder . '/' . $filename;
+        throw new \RuntimeException('Gagal menyimpan file yang diunggah.');
+    }
+
+    /**
+     * Resolve any stored image path into a valid public URL without colliding
+     * with Laravel's private /storage local disk route.
+     */
+    public static function url(?string $path, string $fallback = ''): string
+    {
+        if ($path === null || trim($path) === '') {
+            return $fallback;
+        }
+
+        $trimmed = trim($path);
+
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+            return $trimmed;
+        }
+
+        $normalized = ltrim(str_replace('\\', '/', $trimmed), '/');
+
+        if (str_starts_with($normalized, 'storage/uploads/')) {
+            return asset(substr($normalized, strlen('storage/')));
+        }
+
+        if (str_starts_with($normalized, 'uploads/')) {
+            return asset($normalized);
+        }
+
+        if (str_starts_with($normalized, 'images/')) {
+            return asset($normalized);
+        }
+
+        if (str_starts_with($normalized, 'storage/')) {
+            return asset($normalized);
+        }
+
+        if (Storage::disk('public')->exists('uploads/'.$normalized)) {
+            return asset('uploads/'.$normalized);
+        }
+
+        if (Storage::disk('public')->exists($normalized)) {
+            return asset('storage/'.$normalized);
+        }
+
+        return asset($normalized);
     }
 }
