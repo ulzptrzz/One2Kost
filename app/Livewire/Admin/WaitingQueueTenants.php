@@ -11,6 +11,7 @@ class WaitingQueueTenants extends Component
     use WithPagination;
 
     public string $search = '';
+
     public int $perPage = 10;
 
     public function updatedSearch(): void
@@ -39,9 +40,9 @@ class WaitingQueueTenants extends Component
         session()->flash('success', 'Pengajuan antrian telah dibatalkan.');
     }
 
-   public function render()
+    public function render()
     {
-        $waitingBookings = Booking::with(['user', 'room'])
+        $waitingBookings = Booking::with(['user', 'room.roomType'])
             ->whereIn('status', [
                 'waiting_renewal_confirmation',
                 'waiting_confirmation',
@@ -53,8 +54,8 @@ class WaitingQueueTenants extends Component
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$this->search}%"))
-                      ->orWhereHas('room', fn ($r) => $r->where('room_number', 'like', "%{$this->search}%"))
-                      ->orWhere('booking_code', 'like', "%{$this->search}%");
+                        ->orWhereHas('room', fn ($r) => $r->where('room_number', 'like', "%{$this->search}%"))
+                        ->orWhere('booking_code', 'like', "%{$this->search}%");
                 });
             })
             ->latest()

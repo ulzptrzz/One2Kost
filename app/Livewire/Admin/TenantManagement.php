@@ -11,6 +11,7 @@ class TenantManagement extends Component
     use WithPagination;
 
     public string $search = '';
+
     public int $perPage = 10;
 
     public function updatedSearch(): void
@@ -25,7 +26,7 @@ class TenantManagement extends Component
 
     public function updateRenewalStatus(int $bookingId, string $status): void
     {
-        if (!in_array($status, ['renewing', 'moving_out'], true)) {
+        if (! in_array($status, ['renewing', 'moving_out'], true)) {
             return;
         }
 
@@ -45,7 +46,7 @@ class TenantManagement extends Component
 
     public function render()
     {
-        $activeBookings = Booking::with(['user', 'room'])
+        $activeBookings = Booking::with(['user', 'room.roomType'])
             ->whereNotIn('status', [
                 'cancelled',
                 'rejected',
@@ -57,13 +58,13 @@ class TenantManagement extends Component
             ])
             ->where(function ($q) {
                 $q->whereIn('status', ['active', 'dp_paid', 'paid', 'confirmed', 'approved', 'dp', 'occupied'])
-                  ->orWhereHas('room', fn ($r) => $r->whereIn('status', ['occupied', 'pending_renewal']));
+                    ->orWhereHas('room', fn ($r) => $r->whereIn('status', ['occupied', 'pending_renewal']));
             })
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->whereHas('user', function ($u) {
                         $u->where('name', 'like', "%{$this->search}%")
-                          ->orWhere('email', 'like', "%{$this->search}%");
+                            ->orWhere('email', 'like', "%{$this->search}%");
                     })->orWhereHas('room', function ($r) {
                         $r->where('room_number', 'like', "%{$this->search}%");
                     });

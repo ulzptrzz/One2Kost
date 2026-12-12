@@ -214,7 +214,17 @@
                         </button>
                     </div>
 
-                    <form wire:submit.prevent="updateReport" class="p-6 space-y-4">
+                    <form wire:key="damage-form-{{ $selectedReport->id }}" wire:submit.prevent="updateReport" class="p-6 space-y-4">
+                        @if ($errors->any())
+                            <div class="rounded-xl bg-[#F9E6E2] px-3.5 py-2.5 text-xs text-[#9E4735] space-y-1">
+                                <ul class="list-disc pl-4 space-y-0.5">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
                         <div class="p-3.5 rounded-xl bg-[#F3ECE0] space-y-2 tabular-nums">
                             <div class="flex justify-between gap-2">
                                 <span class="text-[#7A6A5C]">Kamar</span>
@@ -248,9 +258,9 @@
                                     class="text-[#9E4735]">*</span></label>
                             <select wire:model="status"
                                 class="w-full px-3.5 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#A67B5B]/30">
-                                <option value="reported">Diproses</option>
-                                <option value="in_progress">Sedang Diperbaiki</option>
-                                <option value="resolved">Selesai</option>
+                                <option value="reported">Dilaporkan</option>
+                                <option value="in_progress">Sedang Diproses</option>
+                                <option value="resolved">Selesai Ditangani</option>
                             </select>
                         </div>
 

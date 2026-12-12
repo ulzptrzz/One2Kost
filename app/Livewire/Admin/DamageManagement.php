@@ -47,6 +47,11 @@ class DamageManagement extends Component
             return;
         }
 
+        $this->validate([
+            'status' => ['required', 'in:reported,in_progress,resolved'],
+            'admin_response' => ['nullable', 'string', 'max:1000'],
+        ]);
+
         $this->selectedReport->update([
             'status' => $this->status,
             'admin_response' => $this->admin_response,

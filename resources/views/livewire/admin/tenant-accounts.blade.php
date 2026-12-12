@@ -186,6 +186,17 @@
                         <div class="flex justify-between py-1.5 border-b border-[#2D231C]/8"><span class="text-[#7A6A5C]">No. HP / WA</span><strong class="font-semibold text-[#2D231C]">{{ $detailUser->phone ?: '-' }}</strong></div>
                         <div class="flex justify-between py-1.5 border-b border-[#2D231C]/8"><span class="text-[#7A6A5C]">NIK / KTP</span><strong class="font-semibold text-[#2D231C]">{{ $detailUser->id_card_number ?: '-' }}</strong></div>
                         <div class="flex justify-between py-1.5"><span class="text-[#7A6A5C]">Tanggal Daftar</span><strong class="font-semibold text-[#2D231C]">{{ $detailUser->created_at->format('d M Y, H:i') }}</strong></div>
+                        @if ($detailUser->ktp_image)
+                            <div class="pt-2 border-t border-[#2D231C]/8 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[#7A6A5C]">Foto KTP</span>
+                                    <a href="{{ $detailUser->ktp_image_url }}" target="_blank" class="text-xs font-medium text-[#8F6547] hover:text-[#5C402C] underline underline-offset-2">Lihat penuh</a>
+                                </div>
+                                <div class="rounded-xl overflow-hidden bg-[#EFE4D4] border border-[#E2D6C3]">
+                                    <img src="{{ $detailUser->ktp_image_url }}" alt="Foto KTP {{ $detailUser->name }}" class="aspect-[16/10] w-full object-cover block">
+                                </div>
+                            </div>
+                        @endif
                     </div>
                     <div class="px-6 py-3 bg-[#F3ECE0]/60 border-t border-[#2D231C]/8 flex justify-end">
                         <button type="button" wire:click="closeDetailModal" class="px-4 py-2 rounded-lg bg-[#EFE4D4] text-[#5C402C] hover:bg-[#E2D6C3] font-semibold transition-colors cursor-pointer">Tutup</button>
@@ -209,6 +220,16 @@
                     </div>
 
                     <form wire:key="tenant-edit-form-{{ $editingUserId }}" wire:submit.prevent="updateAccount" class="p-6 space-y-3.5">
+                        @if ($errors->any())
+                            <div class="rounded-xl bg-[#F9E6E2] px-3.5 py-2.5 text-xs text-[#9E4735] space-y-1">
+                                <ul class="list-disc pl-4 space-y-0.5">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
                         <div>
                             <label class="block font-medium text-[#2D231C] mb-1">Nama Lengkap</label>
                             <input type="text" wire:model="name" class="w-full px-3.5 py-2 rounded-lg bg-[#F3ECE0]/70 border border-[#2D231C]/10 text-[#2D231C] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#A67B5B]/30">
@@ -240,7 +261,10 @@
 
                         <div class="pt-3 flex items-center justify-end gap-2 border-t border-[#2D231C]/8">
                             <button type="button" wire:click="closeEditModal" class="px-4 py-2 rounded-lg bg-[#EFE4D4] text-[#5C402C] hover:bg-[#E2D6C3] font-semibold transition-colors cursor-pointer">Batal</button>
-                            <button type="submit" class="px-5 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold hover:bg-[#8F6547] transition-colors cursor-pointer">Simpan</button>
+                            <button type="submit" wire:loading.attr="disabled" class="px-5 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold hover:bg-[#8F6547] transition-colors cursor-pointer disabled:opacity-60">
+                                <span wire:loading.remove wire:target="updateAccount">Simpan</span>
+                                <span wire:loading wire:target="updateAccount">Menyimpan...</span>
+                            </button>
                         </div>
                     </form>
                 </div>

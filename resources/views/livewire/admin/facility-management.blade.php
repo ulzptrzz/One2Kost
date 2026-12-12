@@ -122,6 +122,16 @@
                     </div>
 
                     <form wire:key="facility-form-{{ $isEdit ? 'edit-'.$facilityId : 'create' }}" wire:submit.prevent="saveFacility" class="p-5 space-y-4 text-xs text-[#2D231C]">
+                        @if ($errors->any())
+                            <div class="rounded-xl bg-[#F9E6E2] px-3.5 py-2.5 text-xs text-[#9E4735] space-y-1">
+                                <ul class="list-disc pl-4 space-y-0.5">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
                         <div>
                             <label class="block text-xs font-medium text-[#2D231C] mb-1">Nama Fasilitas <span class="text-[#9E4735]">*</span></label>
                             <input type="text" wire:model="name" placeholder="Contoh: AC Inverter, Smart TV" class="w-full px-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] text-xs outline-none focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/30">
@@ -146,7 +156,10 @@
 
                         <div class="pt-3.5 border-t border-[#2D231C]/8 flex items-center justify-end gap-2.5">
                             <button type="button" wire:click="$set('showModal', false)" class="px-4 py-2 rounded-lg bg-[#EFE4D4] text-[#5C402C] font-semibold text-xs hover:bg-[#E2D6C3] transition-colors cursor-pointer">Batal</button>
-                            <button type="submit" class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-xs hover:bg-[#8F6547] transition-colors cursor-pointer">Simpan</button>
+                            <button type="submit" wire:loading.attr="disabled" class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-xs hover:bg-[#8F6547] transition-colors cursor-pointer disabled:opacity-60">
+                                <span wire:loading.remove wire:target="saveFacility">Simpan</span>
+                                <span wire:loading wire:target="saveFacility">Menyimpan...</span>
+                            </button>
                         </div>
                     </form>
                 </div>

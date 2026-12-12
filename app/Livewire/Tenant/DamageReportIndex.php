@@ -16,7 +16,9 @@ class DamageReportIndex extends Component
 
     // Form fields
     public $facilityName = '';
+
     public $description = '';
+
     public $photo;
 
     protected $rules = [
@@ -58,7 +60,7 @@ class DamageReportIndex extends Component
         $this->showCreateModal = false;
         $this->reset(['facilityName', 'description', 'photo']);
 
-        session()->flash('success', 'Laporan kerusakan fasilitas berhasil dikirim! Pengelola akan segera menindaklanjuti.');
+        session()->flash('success', 'Laporan kerusakan fasilitas berhasil dikirim. Pengelola akan segera menindaklanjuti.');
     }
 
     public function render()

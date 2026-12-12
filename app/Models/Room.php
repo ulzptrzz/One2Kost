@@ -44,12 +44,12 @@ class Room extends Model
 
     public function getRoomTypeAttribute(): string
     {
-        return $this->roomType()->first()?->name ?? '-';
+        return $this->getRelationValue('roomType')?->name ?? '-';
     }
 
     public function getFacilitiesAttribute(): array
     {
-        return $this->facilityItems()->pluck('facilities.name')->all();
+        return $this->getRelationValue('facilityItems')->pluck('name')->all();
     }
 
     public function bookings()

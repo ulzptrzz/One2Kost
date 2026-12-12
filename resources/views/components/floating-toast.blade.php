@@ -121,7 +121,7 @@
     @app-toast.window="push($event.detail)"
     aria-live="polite"
     aria-atomic="true"
-    class="fixed top-20 left-4 z-[10000] flex flex-col gap-2 w-[calc(100vw-2rem)] sm:w-full sm:max-w-sm pointer-events-none"
+    class="fixed top-20 right-4 z-[10000] flex flex-col items-end gap-2 max-w-[calc(100vw-2rem)] pointer-events-none"
 >
     <template x-for="toast in toasts" :key="toast.id">
         <div
@@ -136,14 +136,15 @@
             x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 -translate-y-2"
             role="status"
-            class="pointer-events-auto flex items-start gap-3 px-3.5 py-3 rounded-xl bg-[#FAF6EE] shadow-[0_8px_24px_rgba(45,35,28,0.12)]"
+            class="pointer-events-auto inline-flex items-center gap-3 w-auto max-w-sm px-3.5 py-2.5 rounded-xl shadow-[0_8px_24px_rgba(45,35,28,0.12)]"
+            :class="toast.type === 'error' ? 'bg-[#F9E6E2] text-[#9E4735]' : 'bg-[#FAF6EE] text-[#2D231C]'"
         >
             <span
                 class="w-1 self-stretch rounded-full shrink-0"
-                :class="toast.type === 'error' ? 'bg-[#9E4735]' : 'bg-[#5B8552]'"
+                :class="toast.type === 'error' ? 'bg-[#9E4735]' : 'bg-[#A67B5B]'"
             ></span>
 
-            <div class="flex-1 min-w-0 py-0.5">
+            <div class="min-w-0 py-0.5">
                 <p
                     class="text-xs font-medium leading-relaxed break-words tabular-nums"
                     :class="toast.type === 'error' ? 'text-[#9E4735]' : 'text-[#2D231C]'"
@@ -162,7 +163,8 @@
                 type="button"
                 @click="dismiss(toast.id)"
                 aria-label="Tutup notifikasi"
-                class="w-6 h-6 rounded-lg text-[#7A6A5C] hover:text-[#2D231C] hover:bg-[#EFE4D4] flex items-center justify-center transition-colors cursor-pointer shrink-0 text-sm leading-none"
+                class="w-6 h-6 rounded-lg flex items-center justify-center transition-colors cursor-pointer shrink-0 text-sm leading-none"
+                :class="toast.type === 'error' ? 'text-[#9E4735]/75 hover:text-[#9E4735] hover:bg-[#9E4735]/10' : 'text-[#7A6A5C] hover:text-[#2D231C] hover:bg-[#EFE4D4]'"
             >
                 &times;
             </button>

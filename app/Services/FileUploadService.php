@@ -50,11 +50,15 @@ class FileUploadService
 
         $trimmed = trim($path);
 
-        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, 'data:')) {
             return $trimmed;
         }
 
         $normalized = ltrim(str_replace('\\', '/', $trimmed), '/');
+
+        if (str_starts_with($normalized, 'images/')) {
+            return asset($normalized);
+        }
 
         if (str_starts_with($normalized, 'storage/uploads/')) {
             return asset(substr($normalized, strlen('storage/')));
@@ -64,22 +68,22 @@ class FileUploadService
             return asset($normalized);
         }
 
-        if (str_starts_with($normalized, 'images/')) {
-            return asset($normalized);
-        }
-
         if (str_starts_with($normalized, 'storage/')) {
-            return asset($normalized);
+            return asset('uploads/'.substr($normalized, strlen('storage/')));
         }
 
-        if (Storage::disk('public')->exists('uploads/'.$normalized)) {
+        if (
+            Storage::disk('public')->exists('uploads/'.$normalized)
+            || is_file(public_path('uploads/'.$normalized))
+            || Storage::disk('public')->exists($normalized)
+        ) {
             return asset('uploads/'.$normalized);
         }
 
-        if (Storage::disk('public')->exists($normalized)) {
-            return asset('storage/'.$normalized);
+        if (is_file(public_path($normalized))) {
+            return asset($normalized);
         }
 
-        return asset($normalized);
+        return asset('uploads/'.$normalized);
     }
 }

@@ -271,10 +271,10 @@ class LandingPage extends Component
 
                 if ($start->lte($tenantEnd)) {
                     $this->hasConflict = true;
-                    $this->conflictMessage = "PERINGATAN: Kamar {$room->room_number} masih terisi oleh penghuni saat ini hingga tanggal {$this->currentOccupantEndDate}. Anda tidak dapat memilih tanggal sebelum atau pada periode tersebut. Silakan pilih tanggal mulai sewa setelah tanggal {$this->currentOccupantEndDate}.";
+                    $this->conflictMessage = "Kamar {$room->room_number} masih terisi oleh penghuni saat ini hingga tanggal {$this->currentOccupantEndDate}. Silakan pilih tanggal mulai sewa setelah tanggal {$this->currentOccupantEndDate}.";
                 } else {
                     $this->isWaitingList = true;
-                    $this->waitingListExplanation = "PEMBERITAHUAN ANTRIAN: Kamar {$room->room_number} sedang dihuni hingga {$this->currentOccupantEndDate}. Pengajuan sewa Anda mulai {$start->format('d M Y')} akan dicatat sebagai ANTRIAN (Waiting List) dengan status 'Menunggu Konfirmasi Penghuni Lama'. Pembayaran akan dibuka setelah penghuni lama mengonfirmasi pindah.";
+                    $this->waitingListExplanation = "Kamar {$room->room_number} sedang dihuni hingga {$this->currentOccupantEndDate}. Pengajuan sewa Anda mulai {$start->format('d M Y')} akan dicatat sebagai daftar tunggu dengan status 'Menunggu Konfirmasi Penghuni Lama'. Pembayaran dibuka setelah penghuni lama mengonfirmasi pindah.";
                 }
             }
         } catch (\Throwable $e) {

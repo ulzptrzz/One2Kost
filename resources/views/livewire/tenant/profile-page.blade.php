@@ -80,6 +80,7 @@
                 <div>
                     <label for="ktp_photo" class="block text-xs font-medium text-[#2D231C] mb-1">Foto KTP *</label>
                     <input id="ktp_photo"
+                           wire:key="ktp-photo-input-{{ $ktpUploadKey }}"
                            type="file"
                            wire:model="ktp_photo"
                            accept="image/*"
@@ -91,15 +92,45 @@
                         <p class="mt-1 text-xs text-[#9E4735]">{{ $message }}</p>
                     @enderror
 
-                    @if ($ktp_photo)
-                        <div class="mt-2 flex items-center gap-2.5">
-                            <img src="{{ $ktp_photo->temporaryUrl() }}" alt="Preview KTP" class="h-10 w-16 object-cover rounded-lg">
-                            <span class="text-xs text-[#7A6A5C]">Pratinjau foto baru</span>
+                    @if ($ktp_photo && method_exists($ktp_photo, 'isPreviewable') && $ktp_photo->isPreviewable())
+                        <div class="mt-2.5 space-y-1.5">
+                            <span class="text-xs font-medium text-[#7A6A5C] block">Pratinjau foto KTP baru</span>
+                            <div class="relative w-full max-w-[260px] rounded-xl overflow-hidden bg-[#EFE4D4] border border-[#E2D6C3]">
+                                <img src="{{ $ktp_photo->temporaryUrl() }}"
+                                     alt="Preview Foto KTP Baru"
+                                     class="aspect-[16/10] w-full object-cover block">
+                                <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-[#2D231C]/75 text-[#FAF6EE] text-[11px] font-medium">
+                                    Belum disimpan
+                                </span>
+                                <button type="button"
+                                        wire:click="clearSelectedKtp"
+                                        title="Batalkan pilihan foto"
+                                        class="absolute top-2 right-2 w-6 h-6 rounded-lg bg-[#2D231C]/70 text-[#FAF6EE] hover:bg-[#9E4735] flex items-center justify-center transition-colors cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                     @elseif ($existing_ktp_photo)
-                        <div class="mt-2 flex items-center gap-2.5">
-                            <img src="{{ \App\Services\FileUploadService::url($existing_ktp_photo) }}" alt="Foto KTP" class="h-10 w-16 object-cover rounded-lg">
-                            <span class="text-xs text-[#7A6A5C]">Foto KTP tersimpan</span>
+                        @php $savedKtpUrl = $this->existingKtpUrl; @endphp
+                        <div wire:key="saved-ktp-preview-{{ md5($existing_ktp_photo) }}" class="mt-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2 max-w-[260px]">
+                                <span class="text-xs font-medium text-[#7A6A5C]">Foto KTP tersimpan</span>
+                                <a href="{{ $savedKtpUrl }}"
+                                   target="_blank"
+                                   class="text-xs font-medium text-[#8F6547] hover:text-[#5C402C] underline underline-offset-2 transition-colors">
+                                    Lihat penuh
+                                </a>
+                            </div>
+                            <div class="relative w-full max-w-[260px] rounded-xl overflow-hidden bg-[#EFE4D4] border border-[#E2D6C3]">
+                                <img src="{{ $savedKtpUrl }}"
+                                     alt="Foto KTP Tersimpan"
+                                     class="aspect-[16/10] w-full object-cover block">
+                                <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-[#2D231C]/75 text-[#FAF6EE] text-[11px] font-medium">
+                                    Tersimpan
+                                </span>
+                            </div>
                         </div>
                     @endif
                 </div>

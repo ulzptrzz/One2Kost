@@ -28,6 +28,8 @@ class ProfilePage extends Component
 
     public ?string $existing_ktp_photo = null;
 
+    public int $ktpUploadKey = 0;
+
     public bool $showIncompleteModal = false;
 
     public bool $showLogoutModal = false;
@@ -48,6 +50,18 @@ class ProfilePage extends Component
         if (session('incomplete_profile_popup') || (request()->boolean('incomplete') && ! $user->hasCompleteProfile())) {
             $this->showIncompleteModal = true;
         }
+    }
+
+    public function clearSelectedKtp(): void
+    {
+        $this->ktp_photo = null;
+        $this->ktpUploadKey++;
+        $this->resetValidation('ktp_photo');
+    }
+
+    public function getExistingKtpUrlProperty(): string
+    {
+        return FileUploadService::url($this->existing_ktp_photo);
     }
 
     public function saveProfile(): void
@@ -92,13 +106,15 @@ class ProfilePage extends Component
         if ($this->ktp_photo) {
             $imagePath = FileUploadService::upload($this->ktp_photo, 'ktp');
             $data['ktp_image'] = $imagePath;
-            $this->existing_ktp_photo = $imagePath;
         }
 
         $user->update($data);
+        $user->refresh();
 
+        $this->existing_ktp_photo = $user->ktp_image;
         $this->password = '';
         $this->ktp_photo = null;
+        $this->ktpUploadKey++;
         $this->showIncompleteModal = false;
 
         session()->forget(['incomplete_profile_popup', 'pending_booking_room_id']);

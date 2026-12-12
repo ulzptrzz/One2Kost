@@ -171,6 +171,16 @@
                     </div>
 
                     <form wire:key="bank-form-{{ $isBankEdit ? 'edit-'.$bankId : 'create' }}" wire:submit.prevent="saveBank" class="p-6 space-y-4">
+                        @if ($errors->any())
+                            <div class="rounded-xl bg-[#F9E6E2] px-3.5 py-2.5 text-xs text-[#9E4735] space-y-1">
+                                <ul class="list-disc pl-4 space-y-0.5">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
                         <div>
                             <label class="block font-medium text-[#2D231C] mb-1">Nama Bank <span class="text-[#9E4735]">*</span></label>
                             <input type="text" wire:model="bank_name" placeholder="BCA / Mandiri / BRI / BNI"
@@ -214,9 +224,10 @@
                                 class="px-4 py-2 rounded-lg bg-[#EFE4D4] text-[#5C402C] font-semibold hover:bg-[#E2D6C3] transition-colors cursor-pointer">
                                 Batal
                             </button>
-                            <button type="submit"
-                                class="px-5 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold hover:bg-[#8F6547] transition-colors cursor-pointer">
-                                Simpan Rekening
+                            <button type="submit" wire:loading.attr="disabled"
+                                class="px-5 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold hover:bg-[#8F6547] transition-colors cursor-pointer disabled:opacity-60">
+                                <span wire:loading.remove wire:target="saveBank">Simpan Rekening</span>
+                                <span wire:loading wire:target="saveBank">Menyimpan...</span>
                             </button>
                         </div>
                     </form>

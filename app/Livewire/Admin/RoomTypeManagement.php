@@ -64,7 +64,9 @@ class RoomTypeManagement extends Component
         $this->typeId = $type->id;
         $this->name = $type->name;
         $this->default_size = $type->default_size ?? '3 x 4 m';
-        $this->base_monthly_price = $type->base_monthly_price ? number_format((float) $type->base_monthly_price, 0, ',', '.') : '';
+        $this->base_monthly_price = (float) $type->base_monthly_price > 0
+            ? number_format((float) $type->base_monthly_price, 0, ',', '.')
+            : '';
         $this->description = $type->description ?? '';
         $this->is_active = (bool) $type->is_active;
         $this->resetValidation();
@@ -75,6 +77,9 @@ class RoomTypeManagement extends Component
 
     public function saveRoomType(): void
     {
+        $this->name = trim($this->name);
+        $this->default_size = trim($this->default_size);
+
         $cleanPrice = $this->base_monthly_price !== ''
             ? preg_replace('/\D/', '', $this->base_monthly_price)
             : null;
@@ -83,12 +88,15 @@ class RoomTypeManagement extends Component
             'name' => ['required', 'string', 'max:50', Rule::unique('room_types', 'name')->ignore($this->typeId)],
             'default_size' => 'nullable|string|max:50',
             'description' => 'nullable|string',
+        ], [
+            'name.required' => 'Nama tipe kamar wajib diisi.',
+            'name.unique' => 'Nama tipe kamar sudah terdaftar.',
         ]);
 
         $data = [
-            'name' => trim($this->name),
+            'name' => $this->name,
             'default_size' => $this->default_size,
-            'base_monthly_price' => $cleanPrice ?: null,
+            'base_monthly_price' => ($cleanPrice !== null && $cleanPrice !== '') ? $cleanPrice : null,
             'description' => $this->description,
             'is_active' => $this->is_active,
         ];

@@ -173,6 +173,16 @@
                     </div>
 
                     <form wire:key="slider-form-{{ $isSliderEdit ? 'edit-'.$sliderId : 'create' }}" wire:submit.prevent="saveSlider" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                        @if ($errors->any())
+                            <div class="rounded-xl bg-[#F9E6E2] px-3.5 py-2.5 text-xs text-[#9E4735] space-y-1">
+                                <ul class="list-disc pl-4 space-y-0.5">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
                         <div>
                             <label class="block font-medium text-[#2D231C] mb-1">Judul Banner <span class="text-[#9E4735]">*</span></label>
                             <input type="text" wire:model="sliderTitle" placeholder="Contoh: Hunian Kost Nyaman &amp; Strategis"
@@ -198,6 +208,7 @@
                                 <label class="block font-medium text-[#2D231C] mb-1">Urutan Tampil <span class="text-[#9E4735]">*</span></label>
                                 <input type="number" wire:model="sliderOrder" min="0"
                                     class="w-full px-3.5 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] tabular-nums focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#A67B5B]/30">
+                                @error('sliderOrder') <span class="text-xs text-[#9E4735]">{{ $message }}</span> @enderror
                             </div>
                         </div>
 
@@ -216,19 +227,19 @@
                         </div>
 
                         <div>
-                            <label class="block font-medium text-[#2D231C] mb-1">Upload Gambar Slider <span class="text-[#9E4735]">*</span></label>
+                            <label class="block font-medium text-[#2D231C] mb-1">Upload Gambar Slider @if (! $isSliderEdit)<span class="text-[#9E4735]">*</span>@endif</label>
                             <input type="file" wire:model="sliderImageFile" accept="image/*"
                                 class="w-full px-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-xs text-[#5C402C] file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-medium file:bg-[#EFE4D4] file:text-[#5C402C] hover:file:bg-[#E2D6C3]">
                             <span wire:loading wire:target="sliderImageFile" class="text-xs text-[#8F6547] mt-1 block">Mengunggah gambar...</span>
                             @error('sliderImageFile') <span class="text-xs text-[#9E4735]">{{ $message }}</span> @enderror
 
-                            @if ($sliderImageFile)
+                            @if ($sliderImageFile && method_exists($sliderImageFile, 'isPreviewable') && $sliderImageFile->isPreviewable())
                                 <div class="mt-2">
-                                    <img src="{{ $sliderImageFile->temporaryUrl() }}" alt="Preview" class="h-24 rounded-lg object-cover">
+                                    <img src="{{ $sliderImageFile->temporaryUrl() }}" alt="Preview" class="h-24 rounded-lg object-cover bg-[#EFE4D4]">
                                 </div>
                             @elseif ($existingSliderImage)
                                 <div class="mt-2">
-                                    <img src="{{ \App\Services\FileUploadService::url($existingSliderImage) }}" alt="Gambar Saat Ini" class="h-24 rounded-lg object-cover">
+                                    <img src="{{ \App\Services\FileUploadService::url($existingSliderImage) }}" alt="Gambar Saat Ini" class="h-24 rounded-lg object-cover bg-[#EFE4D4]">
                                 </div>
                             @endif
                         </div>

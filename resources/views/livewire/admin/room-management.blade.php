@@ -403,6 +403,17 @@
 
                     <form wire:key="room-form-{{ $isEdit ? 'edit-'.$selectedRoomId : 'create' }}" wire:submit.prevent="saveRoom" class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto text-[#2D231C]">
 
+                        @if ($errors->any())
+                            <div class="rounded-xl bg-[#F9E6E2] px-3.5 py-3 text-xs text-[#9E4735] space-y-1">
+                                <p class="font-semibold">Periksa kembali data kamar berikut</p>
+                                <ul class="list-disc pl-4 space-y-0.5">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-medium text-[#2D231C] mb-1">Nomor Kamar
@@ -437,6 +448,9 @@
                                         <option value="{{ $room_type }}">{{ $room_type }}</option>
                                     @endif
                                 </select>
+                                @error('room_type')
+                                    <span class="text-xs text-[#9E4735]">{{ $message }}</span>
+                                @enderror
                             </div>
 
                             <div>
@@ -468,7 +482,7 @@
                                     <span
                                         class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#7A6A5C] pointer-events-none">Rp</span>
                                     <input type="text" inputmode="numeric" wire:model="monthly_price"
-                                        x-on:input="let raw = $el.value.replace(/\D/g, ''); $el.value = raw ? Number(raw).toLocaleString('id-ID') : ''; $wire.set('monthly_price', $el.value, false);"
+                                        x-on:input="let raw = $el.value.replace(/\D/g, ''); $el.value = raw ? Number(raw).toLocaleString('id-ID') : '';"
                                         placeholder="1.500.000"
                                         class="w-full pl-9 pr-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] font-semibold text-xs tabular-nums outline-none focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/30">
                                 </div>
@@ -484,7 +498,7 @@
                                     <span
                                         class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#7A6A5C] pointer-events-none">Rp</span>
                                     <input type="text" inputmode="numeric" wire:model="annual_price"
-                                        x-on:input="let raw = $el.value.replace(/\D/g, ''); $el.value = raw ? Number(raw).toLocaleString('id-ID') : ''; $wire.set('annual_price', $el.value, false);"
+                                        x-on:input="let raw = $el.value.replace(/\D/g, ''); $el.value = raw ? Number(raw).toLocaleString('id-ID') : '';"
                                         placeholder="16.500.000"
                                         class="w-full pl-9 pr-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] font-semibold text-xs tabular-nums outline-none focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/30">
                                 </div>
@@ -572,8 +586,10 @@
                                         akan ditambahkan ({{ count($imageFiles) }}):</span>
                                     <div class="grid grid-cols-4 gap-2">
                                         @foreach ($imageFiles as $file)
-                                            <img src="{{ $file->temporaryUrl() }}" alt="Preview"
-                                                class="h-20 w-full rounded-lg object-cover">
+                                            @if (method_exists($file, 'isPreviewable') && $file->isPreviewable())
+                                                <img src="{{ $file->temporaryUrl() }}" alt="Preview"
+                                                    class="h-20 w-full rounded-lg object-cover bg-[#EFE4D4]">
+                                            @endif
                                         @endforeach
                                     </div>
                                 </div>
@@ -615,9 +631,10 @@
                                 class="px-4 py-2 rounded-lg bg-[#EFE4D4] text-[#5C402C] font-semibold text-xs hover:bg-[#E2D6C3] transition-colors cursor-pointer">
                                 Batal
                             </button>
-                            <button type="submit" wire:loading.attr="disabled"
-                                class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-xs hover:bg-[#8F6547] transition-colors cursor-pointer">
-                                {{ $isEdit ? 'Simpan Perubahan' : 'Tambahkan Kamar' }}
+                            <button type="submit" wire:loading.attr="disabled" wire:target="saveRoom,imageFiles"
+                                class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-xs hover:bg-[#8F6547] transition-colors cursor-pointer disabled:opacity-60">
+                                <span wire:loading.remove wire:target="saveRoom">{{ $isEdit ? 'Simpan Perubahan' : 'Tambahkan Kamar' }}</span>
+                                <span wire:loading wire:target="saveRoom">Menyimpan...</span>
                             </button>
                         </div>
                     </form>

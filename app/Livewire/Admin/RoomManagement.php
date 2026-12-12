@@ -7,6 +7,7 @@ use App\Models\Room;
 use App\Models\RoomType;
 use App\Services\FileUploadService;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -172,7 +173,7 @@ class RoomManagement extends Component
         $this->resetPage();
     }
 
-    protected function rules()
+    protected function rules(): array
     {
         return [
             'room_number' => ['required', 'string', 'max:20', Rule::unique('rooms', 'room_number')->ignore($this->selectedRoomId)],
@@ -186,6 +187,27 @@ class RoomManagement extends Component
             'facilities' => 'nullable|array',
             'status' => 'required|in:available,occupied,pending_renewal',
             'imageFiles.*' => 'nullable|image|max:5120',
+        ];
+    }
+
+    protected function messages(): array
+    {
+        return [
+            'room_number.required' => 'Nomor kamar wajib diisi.',
+            'room_number.unique' => 'Nomor kamar sudah terdaftar pada unit lain.',
+            'name.required' => 'Nama tampilan kamar wajib diisi.',
+            'room_type.required' => 'Tipe kamar wajib dipilih.',
+            'floor.required' => 'Lantai wajib diisi.',
+            'floor.min' => 'Lantai minimal 1.',
+            'monthly_price.required' => 'Harga bulanan wajib diisi.',
+            'monthly_price.numeric' => 'Harga bulanan harus berupa angka.',
+            'monthly_price.min' => 'Harga bulanan minimal Rp 100.000.',
+            'annual_price.numeric' => 'Harga tahunan harus berupa angka.',
+            'annual_price.min' => 'Harga tahunan minimal Rp 100.000.',
+            'size.required' => 'Ukuran kamar wajib diisi.',
+            'status.required' => 'Status ketersediaan wajib dipilih.',
+            'imageFiles.*.image' => 'Setiap foto kamar harus berupa file gambar.',
+            'imageFiles.*.max' => 'Ukuran maksimal setiap foto adalah 5 MB.',
         ];
     }
 
@@ -225,15 +247,22 @@ class RoomManagement extends Component
         $this->showDetailModal = false;
 
         $room = Room::with(['roomType', 'facilityItems'])->findOrFail($id);
+        $defaultTypeName = RoomType::where('is_active', true)->orderBy('name')->value('name') ?? 'Standard';
+        $resolvedRoomType = trim((string) ($room->getRelationValue('roomType')?->name ?? ''));
+
         $this->selectedRoomId = $room->id;
         $this->room_number = $room->room_number;
         $this->name = $room->name;
-        $this->room_type = $room->roomType?->name ?? '';
+        $this->room_type = $resolvedRoomType !== '' ? $resolvedRoomType : $defaultTypeName;
         $this->floor = $room->floor;
-        $this->monthly_price = number_format((float) $room->monthly_price, 0, ',', '.');
-        $this->annual_price = $room->annual_price ? number_format((float) $room->annual_price, 0, ',', '.') : '';
+        $this->monthly_price = (float) $room->monthly_price > 0
+            ? number_format((float) $room->monthly_price, 0, ',', '.')
+            : '';
+        $this->annual_price = (float) $room->annual_price > 0
+            ? number_format((float) $room->annual_price, 0, ',', '.')
+            : '';
         $this->size = $room->size;
-        $this->description = $room->description;
+        $this->description = $room->description ?? '';
         $this->facilities = $room->facilityItems->pluck('name')->toArray();
         $this->newFacility = '';
         $this->status = $room->status;
@@ -273,12 +302,25 @@ class RoomManagement extends Component
             $this->addCustomFacility();
         }
 
-        $this->monthly_price = preg_replace('/\D/', '', (string) $this->monthly_price);
-        $this->annual_price = $this->annual_price !== '' && $this->annual_price !== null
-            ? preg_replace('/\D/', '', (string) $this->annual_price)
-            : '';
+        $this->room_number = trim((string) $this->room_number);
+        $this->name = trim((string) $this->name);
+        $this->room_type = trim((string) $this->room_type);
+        $this->size = trim((string) $this->size);
 
-        $this->validate();
+        $rawMonthly = preg_replace('/\D/', '', (string) $this->monthly_price);
+        $rawAnnual = preg_replace('/\D/', '', (string) $this->annual_price);
+
+        $this->monthly_price = $rawMonthly;
+        $this->annual_price = $rawAnnual !== '' ? $rawAnnual : null;
+
+        try {
+            $this->validate();
+        } catch (ValidationException $e) {
+            $this->monthly_price = $rawMonthly !== '' ? number_format((float) $rawMonthly, 0, ',', '.') : '';
+            $this->annual_price = $rawAnnual !== '' ? number_format((float) $rawAnnual, 0, ',', '.') : '';
+
+            throw $e;
+        }
 
         $allImages = $this->existingImages;
 
@@ -334,8 +376,9 @@ class RoomManagement extends Component
         }
         $room->facilityItems()->sync($facilityIds);
 
-        session()->flash('success', $message);
+        $this->imageFiles = [];
         $this->showModal = false;
+        session()->flash('success', $message);
     }
 
     public function confirmDelete($id)

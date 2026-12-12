@@ -17,20 +17,29 @@ class PaymentHistory extends Component
 
     // Modal upload state
     public $showUploadModal = false;
+
     public $selectedBookingId = null;
 
     // Modal cancel state
     public $showCancelModal = false;
+
     public $cancellingBookingId = null;
+
     public $cancelReason = '';
 
     // Form fields
     public $bankAccountId = '';
+
     public $paymentType = 'full'; // 'dp', 'full', 'settlement'
+
     public $amount = 0;
+
     public $paymentDate = '';
+
     public $senderName = '';
+
     public $senderBank = '';
+
     public $proofImage;
 
     protected $rules = [
@@ -160,7 +169,7 @@ class PaymentHistory extends Component
         $this->showUploadModal = false;
         $this->reset(['proofImage', 'senderName', 'senderBank', 'amount']);
 
-        session()->flash('success', 'Bukti pembayaran berhasil diunggah! Status pembayaran kini "Menunggu Verifikasi" dari Pengelola Kost.');
+        session()->flash('success', 'Bukti pembayaran berhasil diunggah. Status pembayaran kini "Menunggu Verifikasi" dari Pengelola Kost.');
     }
 
     public function openCancelModal($bookingId)
@@ -230,13 +239,14 @@ class PaymentHistory extends Component
 
         if (is_null($daysRemaining) || $daysRemaining > 14 || $daysRemaining < 0) {
             session()->flash('renewal_message', 'Konfirmasi rencana sewa mendatang hanya tersedia saat sisa masa sewa maksimal 2 minggu (14 hari).');
+
             return;
         }
 
         if (in_array($status, ['renewing', 'moving_out'])) {
             $booking->update(['renewal_status' => $status]);
             session()->flash('renewal_message', $status === 'renewing'
-                ? 'Terima kasih! Konfirmasi perpanjangan sewa Anda telah dicatat.'
+                ? 'Terima kasih, konfirmasi perpanjangan sewa Anda telah dicatat.'
                 : 'Informasi rencana pindah Anda telah dicatat untuk penjadwalan pengelola.');
         }
     }
@@ -246,7 +256,7 @@ class PaymentHistory extends Component
         $user = auth()->user();
 
         // Kamar & masa sewa aktif penyewa
-        $activeBooking = Booking::with('room')
+        $activeBooking = Booking::with('room.roomType')
             ->where('user_id', $user->id)
             ->whereIn('status', ['active', 'approved'])
             ->latest()

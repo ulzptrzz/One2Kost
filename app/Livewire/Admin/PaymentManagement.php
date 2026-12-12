@@ -12,11 +12,14 @@ class PaymentManagement extends Component
     use WithPagination;
 
     public string $search = '';
+
     public int $perPage = 10;
 
     // Verification modal state
     public bool $showVerifyModal = false;
+
     public $selectedPayment = null;
+
     public string $adminNotes = '';
 
     public function updatedSearch(): void
@@ -31,14 +34,15 @@ class PaymentManagement extends Component
 
     public function openVerifyModal(int $paymentId): void
     {
-        $this->selectedPayment = Payment::with(['booking.room', 'user', 'bankAccount'])->findOrFail($paymentId);
+        $this->selectedPayment = Payment::with(['booking.room.roomType', 'user', 'bankAccount'])->findOrFail($paymentId);
         $this->adminNotes = $this->selectedPayment->admin_notes ?? '';
+        $this->resetValidation();
         $this->showVerifyModal = true;
     }
 
     public function approvePayment(): void
     {
-        if (!$this->selectedPayment) {
+        if (! $this->selectedPayment) {
             return;
         }
 
@@ -53,14 +57,14 @@ class PaymentManagement extends Component
         ]);
 
         if ($payment->payment_type === 'dp') {
-            $booking->update(['status' => 'dp_paid']);
-            $booking->room->update(['status' => 'occupied']);
+            $booking?->update(['status' => 'dp_paid']);
+            $booking?->room?->update(['status' => 'occupied']);
         } elseif (in_array($payment->payment_type, ['settlement', 'full'])) {
-            $booking->update([
+            $booking?->update([
                 'status' => 'active',
                 'remaining_amount' => 0,
             ]);
-            $booking->room->update(['status' => 'occupied']);
+            $booking?->room?->update(['status' => 'occupied']);
         }
 
         $this->showVerifyModal = false;
@@ -69,7 +73,7 @@ class PaymentManagement extends Component
 
     public function rejectPayment(): void
     {
-        if (!$this->selectedPayment) {
+        if (! $this->selectedPayment) {
             return;
         }
 
@@ -98,7 +102,7 @@ class PaymentManagement extends Component
 
     public function render()
     {
-        $payments = Payment::with(['booking.room', 'user', 'bankAccount'])
+        $payments = Payment::with(['booking.room.roomType', 'user', 'bankAccount'])
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->where('sender_name', 'like', "%{$this->search}%")
@@ -106,7 +110,7 @@ class PaymentManagement extends Component
                         ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$this->search}%"))
                         ->orWhereHas('booking', function ($b) {
                             $b->where('booking_code', 'like', "%{$this->search}%")
-                              ->orWhereHas('room', fn ($r) => $r->where('room_number', 'like', "%{$this->search}%"));
+                                ->orWhereHas('room', fn ($r) => $r->where('room_number', 'like', "%{$this->search}%"));
                         });
                 });
             })

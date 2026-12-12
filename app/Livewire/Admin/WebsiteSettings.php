@@ -125,6 +125,7 @@ class WebsiteSettings extends Component
             session()->flash('success', 'Banner slider baru berhasil ditambahkan.');
         }
 
+        $this->sliderImageFile = null;
         $this->showSliderModal = false;
     }
 

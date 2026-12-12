@@ -56,7 +56,7 @@ class TenantAccounts extends Component
     public function openDetailModal(int $userId): void
     {
         $this->detailUser = User::where('role', 'tenant')
-            ->with(['bookings' => fn ($q) => $q->with('room')->latest()])
+            ->with(['bookings' => fn ($q) => $q->with('room.roomType')->latest()])
             ->findOrFail($userId);
         $this->showDetailModal = true;
     }
@@ -152,7 +152,7 @@ class TenantAccounts extends Component
     {
         $allTenants = User::where('role', 'tenant')
             ->with(['bookings' => function ($q) {
-                $q->with('room')
+                $q->with('room.roomType')
                     ->whereNotIn('status', ['cancelled', 'rejected', 'expired', 'completed'])
                     ->latest();
             }])

@@ -608,10 +608,10 @@
                             <span wire:loading wire:target="proofImage" class="text-xs text-[#8F6547] mt-1 block">Mengunggah gambar...</span>
                             @error('proofImage') <span class="text-xs text-[#9E4735] mt-1 block">{{ $message }}</span> @enderror
 
-                            @if ($proofImage)
+                            @if ($proofImage && method_exists($proofImage, 'isPreviewable') && $proofImage->isPreviewable())
                                 <div class="mt-2.5 text-xs text-[#7A6A5C]">
                                     Pratinjau:
-                                    <img src="{{ $proofImage->temporaryUrl() }}" class="mt-1.5 h-24 rounded-lg object-cover">
+                                    <img src="{{ $proofImage->temporaryUrl() }}" alt="Pratinjau bukti transfer" class="mt-1.5 h-24 rounded-lg object-cover bg-[#EFE4D4]">
                                 </div>
                             @endif
                         </div>

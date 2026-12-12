@@ -178,10 +178,10 @@
                             <span wire:loading wire:target="photo" class="text-xs text-[#8F6547] mt-1 block">Mengunggah foto...</span>
                             @error('photo') <span class="text-xs text-[#9E4735] mt-1 block">{{ $message }}</span> @enderror
 
-                            @if ($photo)
+                            @if ($photo && method_exists($photo, 'isPreviewable') && $photo->isPreviewable())
                                 <div class="mt-2.5 text-xs text-[#7A6A5C]">
                                     Pratinjau:
-                                    <img src="{{ $photo->temporaryUrl() }}" class="mt-1.5 h-24 rounded-lg object-cover">
+                                    <img src="{{ $photo->temporaryUrl() }}" alt="Pratinjau foto kerusakan" class="mt-1.5 h-24 rounded-lg object-cover bg-[#EFE4D4]">
                                 </div>
                             @endif
                         </div>

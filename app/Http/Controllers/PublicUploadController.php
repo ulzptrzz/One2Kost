@@ -33,6 +33,12 @@ class PublicUploadController extends Controller
             ]);
         }
 
+        if ($disk->exists($normalized)) {
+            return $disk->response($normalized, null, [
+                'Cache-Control' => 'public, max-age=31536000',
+            ]);
+        }
+
         abort(404);
     }
 }
