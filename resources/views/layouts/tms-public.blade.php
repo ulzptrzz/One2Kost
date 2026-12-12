@@ -38,7 +38,7 @@
         <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3.5 sm:gap-6">
             <!-- Brand Logo -->
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2 group shrink-0">
-                <span class="text-base sm:text-xl font-extrabold tracking-tight text-[#2D231C] leading-none">
+                <span class="text-base sm:text-xl font-semibold tracking-tight text-[#2D231C] leading-none">
                     One<span class="text-[#A67B5B]">2Kost</span>
                 </span>
             </a>
@@ -61,8 +61,8 @@
                                    document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                }
                            "
-                           placeholder="Cari kamar..."
-                           class="w-full pl-8 sm:pl-9 pr-7 sm:pr-8 py-1.5 sm:py-2 rounded-2xl border border-[#DDD0BC] bg-[#F3ECE0] text-xs sm:text-sm text-[#2D231C] placeholder-[#8C7D70] focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/25 focus:border-[#A67B5B] outline-none transition">
+                           placeholder="Cari kamar"
+                           class="w-full pl-8 sm:pl-9 pr-7 sm:pr-8 py-1.5 sm:py-2 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0] text-xs sm:text-sm text-[#2D231C] placeholder-[#8C7D70] focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/25 focus:border-[#A67B5B] outline-none transition-colors">
                     <button type="button"
                             x-show="keyword.length > 0"
                             x-cloak
@@ -79,9 +79,9 @@
                 <div class="relative shrink-0" x-data="miniCalendar()" @click.outside="openCal = false">
                     <button type="button" @click="openCal = !openCal"
                         aria-label="Pilih tanggal"
-                        class="flex items-center justify-center gap-1.5 h-9 sm:h-auto px-2.5 sm:px-3.5 sm:py-2 rounded-2xl bg-[#F3ECE0] hover:bg-[#EFE4D4] border border-[#DDD0BC] text-xs font-semibold text-[#5C402C] transition cursor-pointer whitespace-nowrap">
+                        class="flex items-center justify-center gap-1.5 h-9 sm:h-auto px-2.5 sm:px-3.5 sm:py-2 rounded-lg bg-[#F3ECE0] hover:bg-[#EFE4D4] border border-[#DDD0BC] text-xs font-semibold text-[#5C402C] transition-colors cursor-pointer whitespace-nowrap">
                         
-                        <span class="sm:hidden font-bold" x-text="dayNameLabel"></span>
+                        <span class="sm:hidden font-semibold" x-text="dayNameLabel"></span>
                         <span class="hidden sm:inline" x-text="selectedLabel"></span>
                     </button>
 
@@ -93,23 +93,23 @@
                         x-transition:leave="transition ease-in duration-100"
                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                         x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
-                        class="absolute right-0 mt-2 w-72 rounded-2xl bg-[#FAF6EE] border border-[#E2D6C3] shadow-xl p-4 z-50 text-xs">
+                        class="absolute right-0 mt-2 w-72 rounded-xl bg-[#FAF6EE] border border-[#E2D6C3] shadow-lg p-4 z-50 text-xs">
 
                         <!-- Header Bulan & Navigasi -->
                         <div class="flex items-center justify-between mb-3">
                             <button type="button" @click="prevMonth()"
-                                class="w-7 h-7 rounded-full border border-[#E2D6C3] text-[#5C402C] hover:bg-[#EFE4D4] flex items-center justify-center cursor-pointer">
+                                class="w-7 h-7 rounded-lg border border-[#E2D6C3] text-[#5C402C] hover:bg-[#EFE4D4] flex items-center justify-center cursor-pointer transition-colors">
                                 ‹
                             </button>
-                            <span class="font-extrabold text-[#5C402C]" x-text="monthYearLabel"></span>
+                            <span class="font-semibold text-[#5C402C]" x-text="monthYearLabel"></span>
                             <button type="button" @click="nextMonth()"
-                                class="w-7 h-7 rounded-full border border-[#E2D6C3] text-[#5C402C] hover:bg-[#EFE4D4] flex items-center justify-center cursor-pointer">
+                                class="w-7 h-7 rounded-lg border border-[#E2D6C3] text-[#5C402C] hover:bg-[#EFE4D4] flex items-center justify-center cursor-pointer transition-colors">
                                 ›
                             </button>
                         </div>
 
                         <!-- Nama Hari -->
-                        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#9C785C] mb-1.5">
+                        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-[#9C785C] mb-1.5">
                             <span>Min</span>
                             <span>Sen</span>
                             <span>Sel</span>
@@ -127,10 +127,10 @@
 
                             <template x-for="day in daysInMonth" :key="day">
                                 <button type="button" @click="selectDate(day)"
-                                    class="h-7 w-7 mx-auto rounded-full flex items-center justify-center text-[11px] font-semibold transition cursor-pointer"
+                                    class="h-7 w-7 mx-auto rounded-lg flex items-center justify-center text-xs font-medium tabular-nums transition-colors cursor-pointer"
                                     :class="{
-                                        'bg-[#A67B5B] text-[#FAF6EE] font-bold': isSelected(day),
-                                        'border border-[#A67B5B] text-[#A67B5B] font-bold': !isSelected(day) && isToday(day),
+                                        'bg-[#A67B5B] text-[#FAF6EE] font-semibold': isSelected(day),
+                                        'border border-[#A67B5B] text-[#A67B5B] font-semibold': !isSelected(day) && isToday(day),
                                         'text-[#5C402C] hover:bg-[#EFE4D4]': !isSelected(day) && !isToday(day)
                                     }"
                                     x-text="day">
@@ -142,7 +142,7 @@
                         <div class="mt-3 pt-2.5 border-t border-[#E8DEC9] flex items-center justify-between">
                             <span class="text-[11px] text-[#8F6547]" x-text="fullSelectedLabel"></span>
                             <button type="button" @click="goToday()"
-                                class="text-[11px] font-bold text-[#A67B5B] hover:text-[#5C402C] cursor-pointer">
+                                class="text-[11px] font-semibold text-[#A67B5B] hover:text-[#5C402C] cursor-pointer">
                                 Hari Ini
                             </button>
                         </div>
@@ -177,7 +177,7 @@
                     <!-- Kiri: Brand & Deskripsi -->
                     <div class="space-y-2.5 max-w-sm">
                         <div class="flex items-center gap-2.5">
-                            <span class="text-xl font-bold text-[#2D231C] tracking-tight">One<span class="text-[#A67B5B]">2Kost</span></span>
+                            <span class="text-xl font-semibold text-[#2D231C] tracking-tight">One<span class="text-[#A67B5B]">2Kost</span></span>
                         </div>
                         <p class="text-xs text-[#6E5F53] leading-relaxed">
                             Platform penyewaan kost dengan cek jadwal kamar langsung, opsi DP 50%, dan pengelolaan tagihan bulanan yang rapi.
@@ -187,7 +187,7 @@
                     <!-- Kanan: Tipe Kamar & Kontak + Maps -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10 lg:gap-14 w-full md:w-auto md:flex-1 md:max-w-2xl">
                         <div>
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-[#2D231C] mb-3">Tipe Kamar Favorit</h4>
+                            <h4 class="text-xs font-semibold text-[#2D231C] mb-3">Tipe Kamar Favorit</h4>
                             <ul class="space-y-2 text-xs">
                                 <li><span class="text-[#2D231C] font-medium">Standard Room</span> — Mulai Rp 1,4 jt / bln</li>
                                 <li><span class="text-[#2D231C] font-medium">Deluxe Room</span> — Mulai Rp 1,8 jt / bln</li>
@@ -196,7 +196,7 @@
                         </div>
 
                         <div class="space-y-3">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-[#2D231C]">Kontak & Lokasi</h4>
+                            <h4 class="text-xs font-semibold text-[#2D231C]">Kontak & Lokasi</h4>
                             <ul class="space-y-2 text-xs text-[#6E5F53]">
                                 <li class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-[#A67B5B] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
@@ -239,7 +239,7 @@
                     x-transition:leave-end="opacity-0 translate-y-2 scale-90"
                     @click="document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' })"
                     aria-label="Kembali ke atas"
-                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FAF6EE]/95 border border-[#DFD2BE] text-[#8F6547] hover:bg-[#A67B5B] hover:text-[#FAF6EE] hover:border-[#A67B5B] shadow-md shadow-[#2D231C]/10 flex items-center justify-center transition-colors duration-200 cursor-pointer">
+                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[#FAF6EE]/95 border border-[#DFD2BE] text-[#8F6547] hover:bg-[#A67B5B] hover:text-[#FAF6EE] hover:border-[#A67B5B] shadow-md shadow-[#2D231C]/10 flex items-center justify-center transition-colors duration-200 cursor-pointer">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7"/>
                 </svg>

@@ -105,49 +105,56 @@
                     </div>
 
                     <div class="relative z-20 px-6 sm:px-12 lg:px-14 pt-32 pb-16 sm:pb-20 max-w-2xl space-y-3.5">
-                        <span
-                            class="inline-block px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-widest bg-[#FAF6EE]/15 text-[#FAF6EE] backdrop-blur-md">
-                            {{ trim(preg_replace('/[\x{1F300}-\x{1F9FF}]/u', '', $slider->badge_text)) ?: 'HUNIAN KOST NYAMAN' }}
+                        @php
+                            $cleanBadge = trim(preg_replace('/[\x{1F300}-\x{1F9FF}]/u', '', (string) $slider->badge_text));
+                            $heroTitle = trim((string) $slider->title);
+                            $heroTitle = $heroTitle !== '' ? rtrim($heroTitle, '.') : 'Cek Jadwal Kamar Kosong & Ajukan Sewa Langsung';
+                        @endphp
+                        <span class="inline-block text-xs font-medium text-[#EAE0D5]">
+                            {{ $cleanBadge ?: 'One2Kost • Sewa kamar langsung' }}
                         </span>
 
-                        <h1
-                            class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-[#FAF6EE] leading-[1.15]">
-                            {{ $slider->title ?: 'Kamar Nyaman, Cek Jadwal & Booking Langsung.' }}
+                        <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight text-[#FAF6EE] leading-[1.15]">
+                            {{ $heroTitle }}
                         </h1>
 
                         <p class="text-sm sm:text-base text-[#EAE0D5] leading-relaxed">
-                            {{ $slider->subtitle ?: 'Lihat ketersediaan kamar secara langsung, ajukan tanggal masuk tanpa menunggu balasan chat, dan kelola pembayaran sewa dalam satu tempat.' }}
+                            {{ $slider->subtitle ?: 'Lihat ketersediaan kamar secara langsung, tentukan tanggal masuk dan durasi sewa 1–24 bulan, lalu kelola pembayaran lunas atau DP 50% dari satu akun.' }}
                         </p>
 
                         <div class="flex flex-wrap items-center gap-3 pt-2">
                             <a href="{{ $slider->button_link ?: '#katalog' }}"
-                                class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#A67B5B] text-[#FAF6EE] font-semibold text-sm hover:bg-[#8F6547] transition shadow-xs">
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-sm hover:bg-[#8F6547] transition-colors shadow-xs">
                                 <span>{{ $slider->button_text ?: 'Pilih Kamar' }}</span>
                                 <span aria-hidden="true">→</span>
                             </a>
                             <a href="#alur-sewa"
-                                class="inline-flex items-center px-5 py-2.5 rounded-full bg-[#FAF6EE]/15 text-[#FAF6EE] font-medium text-sm hover:bg-[#FAF6EE]/25 backdrop-blur-xs transition">
-                                Cara Booking & Antrian
+                                class="inline-flex items-center px-5 py-2.5 rounded-lg bg-[#FAF6EE]/15 text-[#FAF6EE] font-medium text-sm hover:bg-[#FAF6EE]/25 backdrop-blur-xs transition-colors">
+                                Cara Booking
                             </a>
                         </div>
                     </div>
                 </div>
             @empty
                 <div class="relative z-20 px-6 sm:px-12 py-20 max-w-2xl space-y-4">
-                    <span
-                        class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FAF6EE]/20 backdrop-blur-md text-[#FAF6EE]">
+                    <span class="inline-block text-xs font-medium text-[#EAE0D5]">
                         One2Kost
                     </span>
-                    <h1 class="text-3xl sm:text-4xl font-bold text-[#FAF6EE] leading-tight">
-                        Kamar Nyaman, Cek Jadwal & Booking Langsung.
+                    <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAF6EE] leading-tight">
+                        Cek Jadwal Kamar Kosong & Ajukan Sewa Langsung
                     </h1>
-                    <p class="text-sm sm:text-base text-[#EAE0D5]">
-                        Lihat ketersediaan kamar secara langsung dan atur jadwal sewa Anda dengan mudah.
+                    <p class="text-sm sm:text-base text-[#EAE0D5] leading-relaxed">
+                        Lihat ketersediaan unit secara langsung, pilih tanggal masuk 1–24 bulan, dan kelola pembayaran lunas atau DP 50% dalam satu tempat.
                     </p>
-                    <div class="pt-2">
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
                         <a href="#katalog"
-                            class="inline-flex items-center px-6 py-2.5 rounded-full bg-[#A67B5B] text-[#FAF6EE] font-semibold text-sm hover:bg-[#8F6547] transition">
-                            Pilih Kamar →
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-sm hover:bg-[#8F6547] transition-colors">
+                            <span>Pilih Kamar</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                        <a href="#alur-sewa"
+                            class="inline-flex items-center px-5 py-2.5 rounded-lg bg-[#FAF6EE]/15 text-[#FAF6EE] font-medium text-sm hover:bg-[#FAF6EE]/25 backdrop-blur-xs transition-colors">
+                            Cara Booking
                         </a>
                     </div>
                 </div>
@@ -171,9 +178,9 @@
     <section id="katalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
             <div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-[#2D231C] tracking-tight">Daftar Kamar</h2>
+                <h2 class="text-2xl sm:text-3xl font-semibold text-[#2D231C] tracking-tight">Daftar Kamar</h2>
                 <p class="text-sm text-[#6E5F53] mt-1">Pilih kamar untuk melihat detail fasilitas atau mengecek tanggal
-                    masuk yang tersedia.</p>
+                    masuk yang tersedia</p>
             </div>
         </div>
 
@@ -236,7 +243,7 @@
                                 <!-- Badge Type Room-->
                                 <div class="absolute top-3.5 left-3.5 z-10">
                                     <span
-                                        class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#2D231C]/45 backdrop-blur-md text-[#FAF6EE]">
+                                        class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#2D231C]/65 text-[#FAF6EE]">
                                         {{ $room->room_type }} • Lt. {{ $room->floor }}
                                     </span>
                                 </div>
@@ -245,17 +252,17 @@
                                 <div class="absolute top-3.5 right-3.5 z-10">
                                     @if ($room->status === 'available')
                                         <span
-                                            class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#5B8552]/95 backdrop-blur-md text-[#FAF6EE]">
+                                            class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#5B8552]/95 text-[#FAF6EE]">
                                             Tersedia
                                         </span>
                                     @elseif($room->status === 'occupied')
                                         <span
-                                            class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#2D231C]/70 backdrop-blur-md text-[#FAF6EE]">
+                                            class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#2D231C]/75 text-[#FAF6EE]">
                                             Terisi
                                         </span>
                                     @else
                                         <span
-                                            class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#B8845A]/95 backdrop-blur-md text-[#FAF6EE]">
+                                            class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#B8845A]/95 text-[#FAF6EE]">
                                             Konfirmasi
                                         </span>
                                     @endif
@@ -263,14 +270,14 @@
 
                                 <!-- Navigasi Foto -->
                                 <button type="button" x-show="photos.length > 1" x-on:click.stop="prev()"
-                                    class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#2D231C]/40 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer">
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-lg bg-[#2D231C]/50 text-[#FAF6EE] hover:bg-[#2D231C]/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
                                             d="M15 19l-7-7 7-7" />
                                     </svg>
                                 </button>
                                 <button type="button" x-show="photos.length > 1" x-on:click.stop="next()"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#2D231C]/40 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer">
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-lg bg-[#2D231C]/50 text-[#FAF6EE] hover:bg-[#2D231C]/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
                                             d="M9 5l7 7-7 7" />
@@ -294,7 +301,7 @@
                                 <div class="space-y-2.5">
                                     <div class="flex items-center justify-between gap-2">
                                         <span
-                                            class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#EFE4D4] text-[#8F6547]">
+                                            class="px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-[#EFE4D4] text-[#8F6547]">
                                             #{{ $room->room_number }}
                                         </span>
                                         @if ($room->size)
@@ -304,7 +311,7 @@
                                         @endif
                                     </div>
 
-                                    <h3 class="text-lg font-extrabold text-[#2D231C] leading-snug">
+                                    <h3 class="text-lg font-semibold text-[#2D231C] leading-snug">
                                         {{ $room->name }}
                                     </h3>
 
@@ -320,7 +327,7 @@
                                             <span class="text-[11px] text-[#8C7D70] block">Tarif Bulanan</span>
                                             <div class="leading-tight">
                                                 <span
-                                                    class="text-base sm:text-lg font-extrabold text-[#2D231C]">{{ $room->formatted_monthly_price }}</span>
+                                                    class="text-base sm:text-lg font-semibold tabular-nums text-[#2D231C]">{{ $room->formatted_monthly_price }}</span>
                                                 <span class="text-[11px] text-[#6E5F53]">/bln</span>
                                             </div>
                                         </div>
@@ -329,7 +336,7 @@
                                             <div class="text-right border-l border-[#E2D6C3] pl-3">
                                                 <span class="text-[11px] text-[#8C7D70] block">Tahunan</span>
                                                 <span
-                                                    class="text-xs font-bold text-[#5C402C]">{{ $room->formatted_annual_price }}</span>
+                                                    class="text-xs font-medium tabular-nums text-[#5C402C]">{{ $room->formatted_annual_price }}</span>
                                             </div>
                                         @endif
                                     </div>
@@ -337,19 +344,19 @@
                                     <div class="flex items-center gap-2">
                                         @if ($hasExistingBooking)
                                             <button type="button" @click="showAlreadyBookedAlert = true"
-                                                class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm bg-[#EFE4D4] text-[#8F6547] hover:bg-[#E4D5C0] transition cursor-pointer whitespace-nowrap">
+                                                class="flex-1 py-2.5 px-4 rounded-lg font-semibold text-xs sm:text-sm bg-[#EFE4D4] text-[#8F6547] hover:bg-[#E4D5C0] transition-colors cursor-pointer whitespace-nowrap">
                                                 Sudah Ada Sewa Aktif
                                             </button>
                                         @else
                                             <button type="button" wire:click="openBookingModal({{ $room->id }})"
-                                                class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer whitespace-nowrap
+                                                class="flex-1 py-2.5 px-4 rounded-lg font-semibold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap
                                                     {{ $room->status === 'available' ? 'bg-[#A67B5B] text-[#FAF6EE] hover:bg-[#8F6547]' : 'bg-[#EFE4D4] text-[#8F6547] hover:bg-[#E4D5C0]' }}">
                                                 {{ $room->status === 'available' ? 'Ajukan Sewa Kamar' : 'Cek Jadwal & Antri' }}
                                             </button>
                                         @endif
 
                                         <button type="button" wire:click="openRoomDetailModal({{ $room->id }})"
-                                            class="px-3.5 py-2.5 rounded-full bg-[#F3ECE0] text-[#5C402C] hover:bg-[#EFE4D4] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
+                                            class="px-3.5 py-2.5 rounded-lg bg-[#F3ECE0] text-[#5C402C] hover:bg-[#EFE4D4] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
                                             title="Lihat Detail Kamar">
                                             <svg class="w-4 h-4 text-[#8F6547]" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -419,29 +426,29 @@
 
                         <div class="absolute top-4 left-4 z-10 flex items-center gap-2">
                             <span
-                                class="px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#2D231C]/40 backdrop-blur-md text-[#FAF6EE]">
+                                class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#2D231C]/65 text-[#FAF6EE]">
                                 {{ $detailRoom->room_type }} • Lantai {{ $detailRoom->floor }}
                             </span>
                             @if ($detailRoom->status === 'available')
                                 <span
-                                    class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#5B8552]/90 backdrop-blur-md text-[#FAF6EE]">
+                                    class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#5B8552]/95 text-[#FAF6EE]">
                                     Tersedia
                                 </span>
                             @elseif($detailRoom->status === 'occupied')
                                 <span
-                                    class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#2D231C]/65 backdrop-blur-md text-[#FAF6EE]">
+                                    class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#2D231C]/75 text-[#FAF6EE]">
                                     Terisi
                                 </span>
                             @else
                                 <span
-                                    class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#B8845A]/90 backdrop-blur-md text-[#FAF6EE]">
+                                    class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#B8845A]/95 text-[#FAF6EE]">
                                     Konfirmasi
                                 </span>
                             @endif
                         </div>
 
                         <button type="button" wire:click="closeRoomDetailModal"
-                            class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-[#2D231C]/35 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/55 flex items-center justify-center transition cursor-pointer"
+                            class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-lg bg-[#2D231C]/50 text-[#FAF6EE] hover:bg-[#2D231C]/70 flex items-center justify-center transition-colors cursor-pointer"
                             title="Tutup">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
@@ -450,14 +457,14 @@
                         </button>
 
                         <button type="button" x-show="images.length > 1" x-on:click="prev()"
-                            class="absolute left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#2D231C]/35 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/55 flex items-center justify-center cursor-pointer transition">
+                            class="absolute left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-[#2D231C]/50 text-[#FAF6EE] hover:bg-[#2D231C]/70 flex items-center justify-center cursor-pointer transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
                                     d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
                         <button type="button" x-show="images.length > 1" x-on:click="next()"
-                            class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#2D231C]/35 backdrop-blur-md text-[#FAF6EE] hover:bg-[#2D231C]/55 flex items-center justify-center cursor-pointer transition">
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-[#2D231C]/50 text-[#FAF6EE] hover:bg-[#2D231C]/70 flex items-center justify-center cursor-pointer transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
                                     d="M9 5l7 7-7 7" />
@@ -467,7 +474,7 @@
                         <div x-show="images.length > 1"
                             class="absolute bottom-2.5 inset-x-3.5 z-10 flex items-center justify-between">
                             <span
-                                class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-semibold">
+                                class="px-2 py-0.5 rounded-md bg-[#2D231C]/65 text-white text-[11px] font-medium tabular-nums">
                                 Foto <span x-text="active + 1"></span> dari <span x-text="images.length"></span>
                             </span>
                             <div class="flex items-center gap-1.5">
@@ -491,10 +498,10 @@
                         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <h3 class="text-base font-extrabold text-[#5C402C] leading-snug">
+                                    <h3 class="text-base font-semibold text-[#5C402C] leading-snug">
                                         {{ $detailRoom->name }}</h3>
                                     <span
-                                        class="px-2 py-0.5 rounded-md bg-[#EFE4D4] text-[#8F6547] font-mono font-bold text-[10px]">
+                                        class="px-2 py-0.5 rounded-md bg-[#EFE4D4] text-[#8F6547] font-mono font-semibold text-[11px]">
                                         #{{ $detailRoom->room_number }}
                                     </span>
                                 </div>
@@ -505,19 +512,19 @@
                             </div>
 
                             <div class="sm:text-right shrink-0">
-                                <div class="text-base font-extrabold text-[#5C402C]">
+                                <div class="text-base font-semibold tabular-nums text-[#5C402C]">
                                     {{ $detailRoom->formatted_monthly_price }}<span
                                         class="text-[11px] font-normal text-[#8F6547]"> /bulan</span>
                                 </div>
                                 @if ($detailRoom->annual_price)
-                                    <span class="text-[10px] text-[#8F6547] block">Tarif Tahunan:
+                                    <span class="text-[11px] tabular-nums text-[#8F6547] block">Tarif Tahunan:
                                         {{ $detailRoom->formatted_annual_price }}</span>
                                 @endif
                             </div>
                         </div>
 
                         @if ($detailRoom->description)
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#8F6547] block my-2">
+                            <span class="text-xs font-semibold text-[#8F6547] block my-2">
                                 Deskripsi Kamar
                             </span>
                             <div
@@ -527,7 +534,7 @@
                         @endif
 
                         <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#8F6547] block mb-2">
+                            <span class="text-xs font-semibold text-[#8F6547] block mb-2">
                                 Fasilitas Kamar
                             </span>
 
@@ -553,17 +560,17 @@
 
                     <div class="px-5 py-3.5 bg-[#F3ECE0]/70 flex items-center justify-end gap-2.5 shrink-0">
                         <button type="button" wire:click="closeRoomDetailModal"
-                            class="px-4 py-2 rounded-full bg-[#EFE4D4] text-[#5C402C] font-semibold text-xs hover:bg-[#E2D6C3] transition cursor-pointer">
+                            class="px-4 py-2 rounded-lg bg-[#EFE4D4] text-[#5C402C] font-semibold text-xs hover:bg-[#E2D6C3] transition-colors cursor-pointer">
                             Tutup
                         </button>
                         @if ($hasExistingBooking)
                             <button type="button" wire:click="closeRoomDetailModal" @click="showAlreadyBookedAlert = true"
-                                class="px-5 py-2 rounded-full bg-[#EFE4D4] text-[#8F6547] font-bold text-xs hover:bg-[#E2D6C3] transition cursor-pointer">
+                                class="px-5 py-2 rounded-lg bg-[#EFE4D4] text-[#8F6547] font-semibold text-xs hover:bg-[#E2D6C3] transition-colors cursor-pointer">
                                 Sudah Ada Sewa Aktif
                             </button>
                         @else
                             <button type="button" wire:click="bookFromDetail({{ $detailRoom->id }})"
-                                class="px-5 py-2 rounded-full bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer">
+                                class="px-5 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-xs hover:bg-[#8F6547] transition-colors cursor-pointer">
                                 {{ $detailRoom->status === 'available' ? 'Ajukan Sewa' : 'Antri Sewa Kamar' }}
                             </button>
                         @endif
@@ -614,10 +621,10 @@
 
                     <div class="px-5 py-3.5 bg-[#C29A78] text-[#FAF6EE] flex items-center justify-between gap-3 shrink-0">
                         <div class="min-w-0">
-                            <span class="text-[11px] font-bold text-[#FAF6EE]/85 uppercase tracking-wider block">
+                            <span class="text-xs font-medium text-[#FAF6EE]/90 block">
                                 Pengajuan Sewa Kamar
                             </span>
-                            <h3 class="text-sm sm:text-base font-bold text-[#FAF6EE] truncate">
+                            <h3 class="text-sm sm:text-base font-semibold text-[#FAF6EE] truncate">
                                 {{ $bookingRoom->name }} — Kamar {{ $bookingRoom->room_number }}
                             </h3>
                         </div>
@@ -640,17 +647,17 @@
                         @if ($bookingSuccess && $createdBooking)
                             <div class="py-2 space-y-4">
                                 <div
-                                    class="inline-flex items-center px-3 py-1 rounded-md bg-[#EFE4D4] text-[#8F6547] text-[11px] font-bold uppercase">
+                                    class="inline-flex items-center px-3 py-1 rounded-md bg-[#EFE4D4] text-[#8F6547] text-xs font-semibold">
                                     Pengajuan Tercatat
                                 </div>
-                                <h4 class="text-lg font-extrabold text-[#5C402C]">Booking Berhasil Dibuat</h4>
+                                <h4 class="text-lg font-semibold text-[#5C402C]">Booking Berhasil Dibuat</h4>
                                 <p class="text-xs sm:text-sm text-[#7A563C] leading-relaxed">
                                     @if ($createdBooking->status === 'waiting_renewal_confirmation')
                                         Pengajuan Anda masuk ke daftar tunggu. Pembayaran baru perlu dilakukan setelah
                                         penghuni saat ini mengonfirmasi tanggal keluar.
                                     @else
                                         Kode booking Anda adalah <span
-                                            class="font-mono font-bold text-[#5C402C] bg-[#EFE4D4] px-2.5 py-0.5 rounded-md">{{ $createdBooking->booking_code }}</span>.
+                                            class="font-mono font-semibold text-[#5C402C] bg-[#EFE4D4] px-2.5 py-0.5 rounded-md">{{ $createdBooking->booking_code }}</span>.
                                         Silakan lanjutkan pembayaran melalui halaman pembayaran.
                                     @endif
                                 </p>
@@ -662,7 +669,7 @@
                                     </div>
                                     <div class="flex justify-between"><span class="text-[#8F6547]">Periode Sewa</span>
                                         <strong
-                                            class="text-[#5C402C]">{{ $createdBooking->start_date->format('d M Y') }}
+                                            class="text-[#5C402C] tabular-nums">{{ $createdBooking->start_date->format('d M Y') }}
                                             – {{ $createdBooking->end_date->format('d M Y') }}</strong>
                                     </div>
                                     <div class="flex justify-between"><span class="text-[#8F6547]">Skema Bayar</span>
@@ -671,17 +678,17 @@
                                     </div>
                                     <div class="flex justify-between pt-1.5 border-t border-[#E2D6C3]"><span class="text-[#8F6547]">Total Biaya</span>
                                         <strong
-                                            class="text-[#5C402C] font-extrabold">{{ $createdBooking->formatted_total_price }}</strong>
+                                            class="text-[#5C402C] font-semibold tabular-nums">{{ $createdBooking->formatted_total_price }}</strong>
                                     </div>
                                 </div>
 
                                 <div class="pt-3 border-t border-[#E8DEC9] flex flex-col sm:flex-row gap-2.5">
                                     <a href="{{ route('tenant.payments') }}"
-                                        class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs text-center hover:bg-[#8F6547] transition">
+                                        class="px-4 py-2 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-xs text-center hover:bg-[#8F6547] transition-colors">
                                         Lanjut ke Pembayaran
                                     </a>
                                     <a href="{{ route('tenant.history') }}"
-                                        class="px-4 py-2 rounded-lg bg-[#F3ECE0] text-[#5C402C] font-semibold text-xs text-center hover:bg-[#EFE4D4] transition">
+                                        class="px-4 py-2 rounded-lg bg-[#F3ECE0] text-[#5C402C] font-semibold text-xs text-center hover:bg-[#EFE4D4] transition-colors">
                                         Lihat Riwayat Booking
                                     </a>
                                 </div>
@@ -689,7 +696,7 @@
                         @else
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <div>
-                                    <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1">Tanggal Mulai Sewa
+                                    <label class="block text-xs font-semibold text-[#5C402C] mb-1">Tanggal Mulai Sewa
                                         <span class="text-[#9E4735]">*</span></label>
                                     <input type="date" wire:model.live="startDate"
                                         class="w-full px-3 py-2 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0]/60 text-[#5C402C] text-xs outline-none focus:ring-2 focus:ring-[#A67B5B]">
@@ -699,7 +706,7 @@
                                 </div>
 
                                 <div>
-                                    <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1">Durasi Sewa <span
+                                    <label class="block text-xs font-semibold text-[#5C402C] mb-1">Durasi Sewa <span
                                             class="text-[#9E4735]">*</span></label>
                                     <select wire:model.live="durationMonths"
                                         class="w-full px-3 py-2 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0]/60 text-[#5C402C] text-xs outline-none focus:ring-2 focus:ring-[#A67B5B]">
@@ -730,7 +737,7 @@
                                 <div
                                     class="relative z-10 w-full max-w-md rounded-xl bg-[#FAF6EE] border border-[#E0B5AC] shadow-2xl overflow-hidden text-left">
                                     <div class="px-4 py-3 bg-[#9E4735] text-[#FAF6EE] flex items-center justify-between gap-2">
-                                        <span class="font-bold text-xs uppercase tracking-wider">Jadwal Kamar Bentrok</span>
+                                        <span class="font-semibold text-xs">Jadwal Kamar Bentrok</span>
                                         <button type="button" @click="showConflictPopup = false"
                                             class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] p-0.5 cursor-pointer">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -740,7 +747,7 @@
                                         </button>
                                     </div>
                                     <div class="p-4 space-y-2.5 text-xs text-[#5C402C]">
-                                        <p class="font-bold text-sm text-[#9E4735]">Jadwal Kamar Tidak Tersedia di Tanggal Ini</p>
+                                        <p class="font-semibold text-sm text-[#9E4735]">Jadwal Kamar Tidak Tersedia di Tanggal Ini</p>
                                         <p class="leading-relaxed text-[#6E5F53]">{{ $conflictMessage }}</p>
                                         <p class="text-[11px] font-semibold text-[#5C402C] pt-1">
                                             Pilih tanggal mulai setelah <strong>{{ $currentOccupantEndDate }}</strong>
@@ -748,7 +755,7 @@
                                         </p>
                                         <div class="pt-3 border-t border-[#E8DEC9] flex justify-end">
                                             <button type="button" @click="showConflictPopup = false"
-                                                class="px-4 py-1.5 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer">
+                                                class="px-4 py-1.5 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-xs hover:bg-[#8F6547] transition-colors cursor-pointer">
                                                 Mengerti
                                             </button>
                                         </div>
@@ -771,7 +778,7 @@
                                 <div
                                     class="relative z-10 w-full max-w-md rounded-xl bg-[#FAF6EE] shadow-2xl overflow-hidden text-left">
                                     <div class="px-4 py-3 bg-[#B8845A] text-[#FAF6EE] flex items-center justify-between gap-2">
-                                        <span class="font-bold text-xs uppercase tracking-wider">Informasi Daftar Tunggu</span>
+                                        <span class="font-semibold text-xs">Informasi Daftar Tunggu</span>
                                         <button type="button" @click="showWaitingPopup = false"
                                             class="text-[#FAF6EE]/80 hover:text-[#FAF6EE] p-0.5 cursor-pointer">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -781,7 +788,7 @@
                                         </button>
                                     </div>
                                     <div class="p-4 space-y-2.5 text-xs text-[#5C402C]">
-                                        <p class="font-bold text-sm text-[#8A5A19]">Masuk Daftar Tunggu (Waiting List)</p>
+                                        <p class="font-semibold text-sm text-[#8A5A19]">Masuk Daftar Tunggu (Waiting List)</p>
                                         <p class="leading-relaxed text-[#6E5F53]">{{ $waitingListExplanation }}</p>
                                         <p class="text-[11px] text-[#8A5A19]">
                                             Tagihan belum perlu dibayar sebelum penghuni sebelumnya mengonfirmasi
@@ -789,7 +796,7 @@
                                         </p>
                                         <div class="pt-3 border-t border-[#E8DEC9] flex justify-end">
                                             <button type="button" @click="showWaitingPopup = false"
-                                                class="px-4 py-1.5 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-bold text-xs hover:bg-[#8F6547] transition cursor-pointer">
+                                                class="px-4 py-1.5 rounded-lg bg-[#A67B5B] text-[#FAF6EE] font-semibold text-xs hover:bg-[#8F6547] transition-colors cursor-pointer">
                                                 Mengerti
                                             </button>
                                         </div>
@@ -798,24 +805,24 @@
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1.5">Skema Pembayaran</label>
+                                <label class="block text-xs font-semibold text-[#5C402C] mb-1.5">Skema Pembayaran</label>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <label
-                                        class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition {{ $paymentScheme === 'full' ? 'bg-[#EFE4D4]/85 border-[#A67B5B]' : 'bg-[#F3ECE0]/60 border-[#DDD0BC] hover:bg-[#EFE4D4]/50' }}">
+                                        class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-colors {{ $paymentScheme === 'full' ? 'bg-[#EFE4D4]/85 border-[#A67B5B]' : 'bg-[#F3ECE0]/60 border-[#DDD0BC] hover:bg-[#EFE4D4]/50' }}">
                                         <input type="radio" wire:model.live="paymentScheme" value="full"
                                             class="mt-0.5 accent-[#A67B5B]">
                                         <div>
-                                            <p class="text-xs font-bold text-[#5C402C]">Bayar Lunas (100%)</p>
+                                            <p class="text-xs font-semibold text-[#5C402C]">Bayar Lunas (100%)</p>
                                             <p class="text-[11px] text-[#8F6547]">Pelunasan penuh di awal sewa</p>
                                         </div>
                                     </label>
 
                                     <label
-                                        class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition {{ $paymentScheme === 'dp' ? 'bg-[#EFE4D4]/85 border-[#A67B5B]' : 'bg-[#F3ECE0]/60 border-[#DDD0BC] hover:bg-[#EFE4D4]/50' }}">
+                                        class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-colors {{ $paymentScheme === 'dp' ? 'bg-[#EFE4D4]/85 border-[#A67B5B]' : 'bg-[#F3ECE0]/60 border-[#DDD0BC] hover:bg-[#EFE4D4]/50' }}">
                                         <input type="radio" wire:model.live="paymentScheme" value="dp"
                                             class="mt-0.5 accent-[#A67B5B]">
                                         <div>
-                                            <p class="text-xs font-bold text-[#5C402C]">Down Payment (DP 50%)</p>
+                                            <p class="text-xs font-semibold text-[#5C402C]">Down Payment (DP 50%)</p>
                                             <p class="text-[11px] text-[#8F6547]">Sisa dilunasi sebelum masuk</p>
                                         </div>
                                     </label>
@@ -825,42 +832,42 @@
                             <div class="p-3.5 rounded-lg bg-[#F3ECE0] border border-[#E2D6C3] space-y-2 text-xs">
                                 <div class="flex justify-between text-[#8F6547]">
                                     <span>Tanggal Selesai Sewa</span>
-                                    <span class="font-bold text-[#5C402C]">{{ $calculatedEndDate ?: '-' }}</span>
+                                    <span class="font-semibold tabular-nums text-[#5C402C]">{{ $calculatedEndDate ?: '-' }}</span>
                                 </div>
                                 <div class="flex justify-between text-[#8F6547]">
                                     <span>Total Biaya Sewa</span>
-                                    <span class="font-extrabold text-sm text-[#5C402C]">Rp
+                                    <span class="font-semibold tabular-nums text-sm text-[#5C402C]">Rp
                                         {{ number_format($calculatedTotalPrice, 0, ',', '.') }}</span>
                                 </div>
                                 @if ($paymentScheme === 'dp')
-                                    <div class="pt-2 border-t border-[#E2D6C3] flex justify-between text-[#8F6547] font-bold">
+                                    <div class="pt-2 border-t border-[#E2D6C3] flex justify-between text-[#8F6547] font-semibold">
                                         <span>Pembayaran DP (50%)</span>
-                                        <span>Rp {{ number_format($calculatedDpAmount, 0, ',', '.') }}</span>
+                                        <span class="tabular-nums">Rp {{ number_format($calculatedDpAmount, 0, ',', '.') }}</span>
                                     </div>
                                     <div class="flex justify-between text-[#8F6547]">
                                         <span>Sisa Pelunasan</span>
-                                        <span class="font-semibold text-[#5C402C]">Rp
+                                        <span class="font-semibold tabular-nums text-[#5C402C]">Rp
                                             {{ number_format($calculatedRemainingAmount, 0, ',', '.') }}</span>
                                     </div>
                                 @endif
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-bold uppercase text-[#5C402C] mb-1">Catatan
+                                <label class="block text-xs font-semibold text-[#5C402C] mb-1">Catatan
                                     (Opsional)</label>
-                                <textarea wire:model="notes" rows="2" placeholder="Perkiraan jam kedatangan atau catatan tambahan..."
+                                <textarea wire:model="notes" rows="2" placeholder="Perkiraan jam kedatangan atau catatan tambahan"
                                     class="w-full px-3 py-2 rounded-lg border border-[#DDD0BC] bg-[#F3ECE0]/60 text-[#5C402C] placeholder-[#9C785C] text-xs outline-none focus:ring-2 focus:ring-[#A67B5B]"></textarea>
                             </div>
 
                             <div class="pt-3.5 border-t border-[#E8DEC9] flex items-center justify-end gap-2.5">
                                 <button type="button" wire:click="closeBookingModal"
-                                    class="px-4 py-2 rounded-lg bg-[#F3ECE0] text-[#5C402C] font-semibold text-xs hover:bg-[#EFE4D4] cursor-pointer">
+                                    class="px-4 py-2 rounded-lg bg-[#F3ECE0] text-[#5C402C] font-semibold text-xs hover:bg-[#EFE4D4] cursor-pointer transition-colors">
                                     Batal
                                 </button>
 
                                 <button type="button" wire:click="submitBooking"
                                     {{ $hasConflict ? 'disabled' : '' }}
-                                    class="px-4 py-2 rounded-lg font-bold text-xs text-[#FAF6EE] transition
+                                    class="px-4 py-2 rounded-lg font-semibold text-xs text-[#FAF6EE] transition-colors
                                         {{ $hasConflict ? 'bg-[#B89F86] cursor-not-allowed' : 'bg-[#A67B5B] hover:bg-[#8F6547] cursor-pointer' }}">
                                     @if ($hasConflict)
                                         Pilih Tanggal Lain
@@ -882,7 +889,7 @@
     <section id="keunggulan" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
             <div>
-                <h2 class="text-xl sm:text-2xl font-bold text-[#2D231C] tracking-tight">Fasilitas Kost</h2>
+                <h2 class="text-xl sm:text-2xl font-semibold text-[#2D231C] tracking-tight">Fasilitas Kost</h2>
                 <p class="text-xs sm:text-sm text-[#6E5F53] mt-1">Kenyamanan bersama untuk seluruh penghuni</p>
             </div>
         </div>
@@ -951,9 +958,9 @@
     <!-- SECTION ALUR SEWA -->
     <section id="alur-sewa" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-xl mx-auto mb-10 md:mb-12">
-            <h2 class="text-2xl sm:text-3xl font-bold text-[#2D231C] tracking-tight">Cara Booking & Sistem Antrian</h2>
+            <h2 class="text-2xl sm:text-3xl font-semibold text-[#2D231C] tracking-tight">Cara Booking & Sistem Antrian</h2>
             <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5">Ikuti 4 tahapan terstruktur mulai dari memilih kamar
-                hingga siap check-in.</p>
+                hingga siap check-in</p>
         </div>
 
         <div class="space-y-0">
@@ -1209,9 +1216,9 @@
     <!-- SECTION FAQ (PERTANYAAN UMUM) -->
     <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-xl mx-auto mb-10">
-            <h2 class="text-2xl sm:text-3xl font-bold text-[#2D231C] tracking-tight">Pertanyaan Umum</h2>
+            <h2 class="text-2xl sm:text-3xl font-semibold text-[#2D231C] tracking-tight">Pertanyaan Umum</h2>
             <p class="text-xs sm:text-sm text-[#6E5F53] mt-1.5">Jawaban singkat seputar cara booking, pembayaran DP,
-                dan aturan kost.</p>
+                dan aturan kost</p>
         </div>
 
         <div x-data="{ activeFaq: 0 }" class="space-y-3">
