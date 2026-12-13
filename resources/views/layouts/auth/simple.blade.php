@@ -105,6 +105,8 @@
         </div>
     </div>
 
+    <x-floating-toast />
+
     @persist('toast')
         <flux:toast.group>
             <flux:toast />

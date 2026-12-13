@@ -190,11 +190,29 @@
                             </select>
                         </div>
 
-                        <label class="flex items-center gap-2 text-xs text-[#2D231C] cursor-pointer">
-                            <input type="checkbox" wire:model="is_active"
-                                class="w-3.5 h-3.5 rounded accent-[#A67B5B] border-[#2D231C]/20">
-                            <span>Aktifkan di checklist form kamar</span>
-                        </label>
+                        <div>
+                            <label class="block text-xs font-medium text-[#2D231C] mb-1">Deskripsi Singkat</label>
+                            <textarea wire:model="description" rows="2"
+                                placeholder="Contoh: Gerbang kartu & CCTV aktif sepanjang hari"
+                                class="w-full px-3 py-2 rounded-lg border border-[#2D231C]/10 bg-[#F3ECE0]/70 text-[#2D231C] placeholder-[#7A6A5C] text-xs outline-none focus:bg-[#FAF6EE] focus:ring-2 focus:ring-[#A67B5B]/30"></textarea>
+                            @error('description')
+                                <span class="text-xs text-[#9E4735]">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <label class="flex items-center gap-2 text-xs text-[#2D231C] cursor-pointer select-none">
+                                <input type="checkbox" wire:model="is_active"
+                                    class="w-3.5 h-3.5 rounded accent-[#A67B5B] border-[#2D231C]/20 cursor-pointer">
+                                <span>Aktifkan di checklist form kamar</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 text-xs text-[#2D231C] cursor-pointer select-none">
+                                <input type="checkbox" wire:model="show_on_landing"
+                                    class="w-3.5 h-3.5 rounded accent-[#A67B5B] border-[#2D231C]/20 cursor-pointer">
+                                <span>Tampilkan fasilitas di halaman depan</span>
+                            </label>
+                        </div>
 
                         <div class="pt-3.5 border-t border-[#2D231C]/8 flex items-center justify-end gap-2.5">
                             <button type="button" wire:click="$set('showModal', false)"

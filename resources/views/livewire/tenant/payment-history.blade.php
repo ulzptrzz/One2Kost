@@ -408,9 +408,10 @@
         <div class="overflow-x-auto
                     [&::-webkit-scrollbar]:h-2
                     [&::-webkit-scrollbar-track]:bg-[#F3ECE0]
-                    [&::-webkit-scrollbar-thumb]:bg-[#C9B49A]
+                    [&::-webkit-scrollbar-thumb]:bg-[#A67B5B]
                     [&::-webkit-scrollbar-thumb]:rounded-full
-                    hover:[&::-webkit-scrollbar-thumb]:bg-[#A67B5B]">
+                    [&::-webkit-scrollbar-button]:hidden
+                    hover:[&::-webkit-scrollbar-thumb]:bg-[#8F6547]">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="bg-[#F3ECE0]/70 text-[#7A6A5C] text-xs font-medium border-b border-[#2D231C]/8 whitespace-nowrap">
@@ -517,11 +518,12 @@
                           class="p-5 space-y-4 text-xs text-[#2D231C] overflow-y-auto flex-1
                                  [&::-webkit-scrollbar]:w-2
                                  [&::-webkit-scrollbar-track]:bg-[#F3ECE0]
-                                 [&::-webkit-scrollbar-thumb]:bg-[#C9B49A]
+                                 [&::-webkit-scrollbar-thumb]:bg-[#A67B5B]
                                  [&::-webkit-scrollbar-thumb]:rounded-full
                                  [&::-webkit-scrollbar-thumb]:border-2
                                  [&::-webkit-scrollbar-thumb]:border-[#F3ECE0]
-                                 hover:[&::-webkit-scrollbar-thumb]:bg-[#A67B5B]">
+                                 [&::-webkit-scrollbar-button]:hidden
+                                 hover:[&::-webkit-scrollbar-thumb]:bg-[#8F6547]">
 
                         <div>
                             <label class="block text-xs font-medium text-[#2D231C] mb-1.5">Pilih Tagihan Booking <span class="text-[#9E4735]">*</span></label>

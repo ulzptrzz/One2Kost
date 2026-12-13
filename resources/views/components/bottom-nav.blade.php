@@ -1,11 +1,13 @@
 @php
     $isAdmin = auth()->check() && auth()->user()->role === 'admin';
+    $isGuest = ! auth()->check();
 @endphp
 
 <nav aria-label="Navigasi Utama One2Kost"
      x-data="{
-         activeTab: '{{ request()->routeIs('home') ? 'home' : (request()->routeIs('tenant.history') || request()->routeIs('tenant.payments') || request()->routeIs('tenant.dashboard') || (request()->routeIs('tenant.locked') && request('feature') === 'history') ? 'history' : (request()->routeIs('tenant.damages') || (request()->routeIs('tenant.locked') && request('feature') === 'damage') ? 'damage' : (request()->routeIs('tenant.guests') || (request()->routeIs('tenant.locked') && request('feature') === 'visitor') ? 'visitor' : (request()->routeIs('tenant.profile') ? 'profile' : '')))) }}',
+         activeTab: '{{ request()->routeIs('home') ? 'home' : (request()->routeIs('tenant.history') || request()->routeIs('tenant.payments') || request()->routeIs('tenant.dashboard') ? 'history' : (request()->routeIs('tenant.damages') ? 'damage' : (request()->routeIs('tenant.guests') ? 'visitor' : (request()->routeIs('tenant.profile') ? 'profile' : '')))) }}',
          showAdminBlockedModal: false,
+         showGuestLoginModal: false,
          blockedFeatureName: '',
          init() {
              if (this.activeTab === 'home' && window.location.hash === '#katalog') {
@@ -40,6 +42,10 @@
                  e.preventDefault();
                  this.blockedFeatureName = featureLabel;
                  this.showAdminBlockedModal = true;
+             @elseif ($isGuest)
+                 e.preventDefault();
+                 this.blockedFeatureName = featureLabel;
+                 this.showGuestLoginModal = true;
              @endif
          }
      }"
@@ -82,7 +88,7 @@
         </a>
 
         <!-- Laporan Pembayaran -->
-        <a href="{{ auth()->check() ? route('tenant.history') : route('tenant.locked', ['feature' => 'history']) }}"
+        <a href="{{ auth()->check() ? route('tenant.history') : route('login') }}"
            @click="handleTenantMenu($event, 'Pembayaran & Riwayat Sewa')"
            :class="activeTab === 'history' ? 'bg-[#EFE2D0] text-[#5C402C]' : 'text-[#7A6A5C] hover:bg-[#EFE2D0]/70 hover:text-[#5C402C]'"
            class="group flex flex-col items-center justify-center w-full sm:w-14 h-12 rounded-lg transition-colors duration-150">
@@ -99,7 +105,7 @@
         </a>
 
         <!-- Kerusakan Kamar -->
-        <a href="{{ auth()->check() ? route('tenant.damages') : route('tenant.locked', ['feature' => 'damage']) }}"
+        <a href="{{ auth()->check() ? route('tenant.damages') : route('login') }}"
            @click="handleTenantMenu($event, 'Laporan Kerusakan Fasilitas')"
            :class="activeTab === 'damage' ? 'bg-[#EFE2D0] text-[#5C402C]' : 'text-[#7A6A5C] hover:bg-[#EFE2D0]/70 hover:text-[#5C402C]'"
            class="group flex flex-col items-center justify-center w-full sm:w-14 h-12 rounded-lg transition-colors duration-150">
@@ -117,7 +123,7 @@
         </a>
 
         <!-- Pengunjung Kamar -->
-        <a href="{{ auth()->check() ? route('tenant.guests') : route('tenant.locked', ['feature' => 'visitor']) }}"
+        <a href="{{ auth()->check() ? route('tenant.guests') : route('login') }}"
            @click="handleTenantMenu($event, 'Laporan Kunjungan Tamu')"
            :class="activeTab === 'visitor' ? 'bg-[#EFE2D0] text-[#5C402C]' : 'text-[#7A6A5C] hover:bg-[#EFE2D0]/70 hover:text-[#5C402C]'"
            class="group flex flex-col items-center justify-center w-full sm:w-14 h-12 rounded-lg transition-colors duration-150">
@@ -196,6 +202,56 @@
                                 class="w-full py-2.5 px-4 rounded-lg bg-[#A67B5B] hover:bg-[#8F6547] text-[#FAF6EE] text-xs font-semibold transition-colors cursor-pointer">
                             Tutup
                         </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    @endif
+
+    <!-- POP-UP LOGIN UNTUK PENGUNJUNG (GUEST) -->
+    @if ($isGuest)
+        <template x-teleport="body">
+            <div x-show="showGuestLoginModal"
+                 x-cloak
+                 @keydown.escape.window="showGuestLoginModal = false"
+                 class="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="guest-login-modal-title">
+                <div class="fixed inset-0 bg-[#2D231C]/50"
+                     @click="showGuestLoginModal = false"></div>
+
+                <div class="relative z-10 w-full max-w-sm rounded-2xl bg-[#FAF6EE] p-6 text-center shadow-[0_12px_32px_rgba(45,35,28,0.16)] space-y-4">
+                    <button type="button"
+                            @click="showGuestLoginModal = false"
+                            aria-label="Tutup"
+                            class="absolute top-3.5 right-3.5 w-7 h-7 rounded-lg text-[#7A6A5C] hover:text-[#2D231C] hover:bg-[#EFE4D4] flex items-center justify-center transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+
+                    <!-- Ikon Gembok Cokelat Muda di Tengah -->
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-[#EFE4D4] flex items-center justify-center text-[#A67B5B]">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h3 id="guest-login-modal-title" class="text-base font-semibold text-[#2D231C]">
+                            Silakan Login Terlebih Dahulu
+                        </h3>
+                        <p class="text-xs text-[#5C402C] leading-relaxed">
+                            Login dulu untuk membuka menu <span class="font-semibold text-[#2D231C]" x-text="blockedFeatureName"></span>.
+                        </p>
+                    </div>
+
+                    <div class="pt-1">
+                        <a href="{{ route('login') }}"
+                           class="block w-full py-2.5 px-4 rounded-lg bg-[#A67B5B] hover:bg-[#8F6547] text-[#FAF6EE] text-xs font-semibold transition-colors cursor-pointer">
+                            Login
+                        </a>
                     </div>
                 </div>
             </div>

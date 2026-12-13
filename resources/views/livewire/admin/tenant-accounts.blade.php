@@ -245,7 +245,7 @@
                             <div class="pt-2 border-t border-[#2D231C]/8 space-y-1.5">
                                 <div class="flex items-center justify-between">
                                     <span class="text-[#7A6A5C]">Foto KTP</span>
-                                    <a href="{{ $detailUser->ktp_image_url }}" target="_blank"
+                                    <a href="{{ $detailUser->ktp_full_view_url }}" target="_blank"
                                         class="text-xs font-medium text-[#8F6547] hover:text-[#5C402C] underline underline-offset-2">Lihat
                                         penuh</a>
                                 </div>

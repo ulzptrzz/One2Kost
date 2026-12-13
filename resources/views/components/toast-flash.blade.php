@@ -6,6 +6,15 @@
 @php
     $flashItems = [];
 
+    if (session()->has('status')) {
+        $flashItems[] = [
+            'type' => 'success',
+            'message' => (string) session('status'),
+            'actionUrl' => $actionUrl,
+            'actionLabel' => $actionLabel,
+        ];
+    }
+
     if (session()->has('success')) {
         $flashItems[] = [
             'type' => 'success',

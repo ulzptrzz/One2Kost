@@ -24,6 +24,42 @@
         [x-cloak] {
             display: none !important;
         }
+
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        html::-webkit-scrollbar-track,
+        body::-webkit-scrollbar-track {
+            background: #F3ECE0;
+        }
+
+        html::-webkit-scrollbar-thumb,
+        body::-webkit-scrollbar-thumb {
+            background-color: #A67B5B;
+            border-radius: 9999px;
+            border: 2px solid #F3ECE0;
+        }
+
+        html::-webkit-scrollbar-thumb:hover,
+        body::-webkit-scrollbar-thumb:hover {
+            background-color: #8F6547;
+        }
+
+        html::-webkit-scrollbar-button,
+        body::-webkit-scrollbar-button {
+            display: none;
+        }
+
+        @supports not selector(::-webkit-scrollbar) {
+            html,
+            body {
+                scrollbar-width: thin;
+                scrollbar-color: #A67B5B #F3ECE0;
+            }
+        }
     </style>
 
     <script>

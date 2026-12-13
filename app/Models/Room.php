@@ -24,12 +24,14 @@ class Room extends Model
         'main_image',
         'images',
         'status',
+        'show_on_landing',
     ];
 
     protected $casts = [
         'images' => 'array',
         'monthly_price' => 'decimal:2',
         'annual_price' => 'decimal:2',
+        'show_on_landing' => 'boolean',
     ];
 
     public function roomType(): BelongsTo

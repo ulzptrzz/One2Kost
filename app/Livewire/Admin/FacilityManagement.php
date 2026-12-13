@@ -26,7 +26,11 @@ class FacilityManagement extends Component
 
     public string $category = 'Furnitur';
 
+    public string $description = '';
+
     public bool $is_active = true;
+
+    public bool $show_on_landing = false;
 
     public bool $showDeleteModal = false;
 
@@ -46,9 +50,10 @@ class FacilityManagement extends Component
 
     public function openCreateModal(): void
     {
-        $this->reset(['facilityId', 'name']);
+        $this->reset(['facilityId', 'name', 'description']);
         $this->category = 'Furnitur';
         $this->is_active = true;
+        $this->show_on_landing = false;
         $this->resetValidation();
         $this->isEdit = false;
         $this->showModal = true;
@@ -60,7 +65,9 @@ class FacilityManagement extends Component
         $this->facilityId = $facility->id;
         $this->name = $facility->name;
         $this->category = $facility->category ?? 'Umum';
+        $this->description = (string) ($facility->description ?? '');
         $this->is_active = (bool) $facility->is_active;
+        $this->show_on_landing = (bool) ($facility->show_on_landing ?? false);
         $this->resetValidation();
 
         $this->isEdit = true;
@@ -72,25 +79,28 @@ class FacilityManagement extends Component
         $this->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('facilities', 'name')->ignore($this->facilityId)],
             'category' => 'nullable|string|max:50',
+            'description' => 'nullable|string|max:255',
+            'show_on_landing' => 'boolean',
         ]);
 
         $newName = trim($this->name);
+        $cleanDescription = trim($this->description);
+
+        $payload = [
+            'name' => $newName,
+            'category' => $this->category,
+            'description' => $cleanDescription !== '' ? $cleanDescription : null,
+            'is_active' => $this->is_active,
+            'show_on_landing' => $this->show_on_landing,
+        ];
 
         if ($this->isEdit) {
             $facility = Facility::findOrFail($this->facilityId);
-            $facility->update([
-                'name' => $newName,
-                'category' => $this->category,
-                'is_active' => $this->is_active,
-            ]);
+            $facility->update($payload);
 
             session()->flash('success', "Fasilitas '{$newName}' berhasil diperbarui.");
         } else {
-            Facility::create([
-                'name' => $newName,
-                'category' => $this->category,
-                'is_active' => $this->is_active,
-            ]);
+            Facility::create($payload);
 
             session()->flash('success', "Fasilitas '{$newName}' berhasil ditambahkan.");
         }

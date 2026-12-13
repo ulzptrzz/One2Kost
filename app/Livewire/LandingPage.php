@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\BankAccount;
 use App\Models\Booking;
+use App\Models\Facility;
 use App\Models\Room;
 use App\Models\RoomType;
 use App\Models\Slider;
@@ -363,7 +364,7 @@ class LandingPage extends Component
         $sliders = Slider::active()->get();
         $bankAccounts = BankAccount::active()->get();
 
-        $query = Room::query();
+        $query = Room::query()->where('show_on_landing', true);
 
         $searchTerm = trim((string) $this->search);
 
@@ -399,7 +400,13 @@ class LandingPage extends Component
             ->orderBy('name')
             ->pluck('name');
 
-        return view('livewire.landing-page', compact('sliders', 'bankAccounts', 'rooms', 'roomTypes'))
+        $landingFacilities = Facility::query()
+            ->where('is_active', true)
+            ->where('show_on_landing', true)
+            ->orderBy('id', 'asc')
+            ->get();
+
+        return view('livewire.landing-page', compact('sliders', 'bankAccounts', 'rooms', 'roomTypes', 'landingFacilities'))
             ->layout('layouts.tms-public', ['title' => 'Sistem Informasi Kost Modern']);
     }
 }

@@ -881,63 +881,120 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
-                <div class="flex items-center gap-3 mb-2.5">
-                    <div
-                        class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+            @if ($landingFacilities->isNotEmpty())
+                @foreach ($landingFacilities as $facility)
+                    @php
+                        $facNameLower = mb_strtolower($facility->name);
+                    @endphp
+                    <div wire:key="landing-facility-{{ $facility->id }}"
+                        class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
+                        <div class="flex items-center gap-3 mb-2.5">
+                            <div
+                                class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
+                                @if (str_contains($facNameLower, '24 jam') || str_contains($facNameLower, 'akses'))
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                @elseif (str_contains($facNameLower, 'wifi') || str_contains($facNameLower, 'internet'))
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                                    </svg>
+                                @elseif (str_contains($facNameLower, 'perbaikan') || str_contains($facNameLower, 'service') || str_contains($facNameLower, 'teknisi'))
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                @elseif (str_contains($facNameLower, 'parkir'))
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                @elseif (str_contains($facNameLower, 'dapur'))
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                    </svg>
+                                @elseif (str_contains($facNameLower, 'dp') || str_contains($facNameLower, 'bayar'))
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                    </svg>
+                                @else
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                @endif
+                            </div>
+                            <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">{{ $facility->name }}</h4>
+                        </div>
+                        <p class="text-xs text-[#5C402C] leading-relaxed">
+                            {{ $facility->description ?: 'Fasilitas tersedia untuk kenyamanan seluruh penghuni' }}
+                        </p>
                     </div>
-                    <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">Akses 24 Jam</h4>
+                @endforeach
+            @else
+                <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
+                    <div class="flex items-center gap-3 mb-2.5">
+                        <div
+                            class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">Akses 24 Jam</h4>
+                    </div>
+                    <p class="text-xs text-[#5C402C] leading-relaxed">Gerbang kartu & CCTV aktif sepanjang hari</p>
                 </div>
-                <p class="text-xs text-[#5C402C] leading-relaxed">Gerbang kartu & CCTV aktif sepanjang hari</p>
-            </div>
 
-            <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
-                <div class="flex items-center gap-3 mb-2.5">
-                    <div
-                        class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
-                        </svg>
+                <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
+                    <div class="flex items-center gap-3 mb-2.5">
+                        <div
+                            class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                            </svg>
+                        </div>
+                        <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">WiFi Tiap Lantai</h4>
                     </div>
-                    <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">WiFi Tiap Lantai</h4>
+                    <p class="text-xs text-[#5C402C] leading-relaxed">Koneksi fiber stabil untuk kerja & kuliah</p>
                 </div>
-                <p class="text-xs text-[#5C402C] leading-relaxed">Koneksi fiber stabil untuk kerja & kuliah</p>
-            </div>
 
-            <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
-                <div class="flex items-center gap-3 mb-2.5">
-                    <div
-                        class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
+                <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
+                    <div class="flex items-center gap-3 mb-2.5">
+                        <div
+                            class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">Perbaikan Cepat</h4>
                     </div>
-                    <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">Perbaikan Cepat</h4>
+                    <p class="text-xs text-[#5C402C] leading-relaxed">Lapor kendala kamar langsung dari akun</p>
                 </div>
-                <p class="text-xs text-[#5C402C] leading-relaxed">Lapor kendala kamar langsung dari akun</p>
-            </div>
 
-            <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
-                <div class="flex items-center gap-3 mb-2.5">
-                    <div
-                        class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
+                <div class="bg-[#FAF6EE] rounded-2xl p-5 shadow-[0_1px_3px_rgba(45,35,28,0.06)]">
+                    <div class="flex items-center gap-3 mb-2.5">
+                        <div
+                            class="w-9 h-9 rounded-lg bg-[#EFE4D4] text-[#A67B5B] flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                        </div>
+                        <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">Bisa DP 50%</h4>
                     </div>
-                    <h4 class="text-sm sm:text-base font-semibold text-[#2D231C] leading-snug">Bisa DP 50%</h4>
+                    <p class="text-xs text-[#5C402C] leading-relaxed">Booking kamar lebih awal dengan uang muka</p>
                 </div>
-                <p class="text-xs text-[#5C402C] leading-relaxed">Booking kamar lebih awal dengan uang muka</p>
-            </div>
+            @endif
         </div>
     </section>
 

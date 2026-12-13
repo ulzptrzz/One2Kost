@@ -109,6 +109,24 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return FileUploadService::url($this->ktp_image);
     }
 
+    public function getKtpFullViewUrlAttribute(): string
+    {
+        $stored = trim((string) ($this->ktp_image ?? ''));
+
+        if ($stored === '') {
+            return '';
+        }
+
+        if (str_starts_with($stored, 'data:')) {
+            return route('media.ktp', [
+                'user' => $this->id,
+                'v' => substr(md5($stored), 0, 12),
+            ]);
+        }
+
+        return FileUploadService::url($stored);
+    }
+
     /**
      * Get the user's initials
      */

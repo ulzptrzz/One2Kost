@@ -1,6 +1,15 @@
 @php
     $initialToasts = [];
 
+    if (session()->has('status')) {
+        $initialToasts[] = [
+            'type' => 'success',
+            'message' => (string) session('status'),
+            'actionUrl' => null,
+            'actionLabel' => null,
+        ];
+    }
+
     if (session()->has('success')) {
         $initialToasts[] = [
             'type' => 'success',

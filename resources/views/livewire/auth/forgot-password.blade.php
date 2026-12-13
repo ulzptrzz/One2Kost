@@ -5,7 +5,7 @@
             <p class="text-xs sm:text-sm text-[#7A6A5C]">Masukkan email Anda untuk menerima tautan reset password</p>
         </div>
 
-        <x-auth-session-status class="text-xs font-medium text-[#5C402C]" :status="session('status')" />
+        <x-toast-flash />
 
         <form method="POST" action="{{ route('password.email') }}" class="flex flex-col gap-4">
             @csrf

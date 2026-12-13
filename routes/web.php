@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\KtpImageController;
 use App\Http\Controllers\PublicUploadController;
 use App\Livewire\Admin\BankAccountManagement;
 use App\Livewire\Admin\DamageManagement;
@@ -32,6 +33,11 @@ Route::get('/', LandingPage::class)->name('home');
 Route::get('/uploads/{path}', PublicUploadController::class)
     ->where('path', '.*')
     ->name('uploads.public');
+
+// Authenticated KTP image viewer (serves persistent DB Data URI cleanly in browser tabs)
+Route::get('/media/ktp/{user}', KtpImageController::class)
+    ->middleware('auth')
+    ->name('media.ktp');
 
 // Direct Password Reset
 Route::post('/forgot-password', function (Request $request) {
@@ -79,7 +85,7 @@ Route::get('/portal/akses-terkunci/{feature?}', function (?string $feature = nul
         };
     }
 
-    return view('tenant.locked', ['feature' => $feature]);
+    return redirect()->route('login');
 })->name('tenant.locked');
 
 // Multi-role Dashboard Redirection (setelah login)

@@ -64,6 +64,24 @@ class ProfilePage extends Component
         return FileUploadService::url($this->existing_ktp_photo);
     }
 
+    public function getExistingKtpViewUrlProperty(): string
+    {
+        $stored = trim((string) ($this->existing_ktp_photo ?? ''));
+
+        if ($stored === '') {
+            return '';
+        }
+
+        if (str_starts_with($stored, 'data:') && auth()->check()) {
+            return route('media.ktp', [
+                'user' => auth()->id(),
+                'v' => substr(md5($stored), 0, 12),
+            ]);
+        }
+
+        return FileUploadService::url($stored);
+    }
+
     public function saveProfile(): void
     {
         $user = auth()->user();
@@ -104,8 +122,7 @@ class ProfilePage extends Component
         }
 
         if ($this->ktp_photo) {
-            $imagePath = FileUploadService::upload($this->ktp_photo, 'ktp');
-            $data['ktp_image'] = $imagePath;
+            $data['ktp_image'] = FileUploadService::uploadAsDataUri($this->ktp_photo);
         }
 
         $user->update($data);

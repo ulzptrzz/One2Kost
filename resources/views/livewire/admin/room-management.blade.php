@@ -626,6 +626,15 @@
                             @endif
                         </div>
 
+                        <!-- TAMPILKAN DI HALAMAN DEPAN -->
+                        <div class="p-3 rounded-xl bg-[#F3ECE0]">
+                            <label class="flex items-center gap-2.5 text-xs text-[#2D231C] cursor-pointer select-none">
+                                <input type="checkbox" wire:model="show_on_landing"
+                                    class="w-4 h-4 rounded accent-[#A67B5B] border-[#2D231C]/20 text-[#A67B5B] focus:ring-[#A67B5B] cursor-pointer">
+                                <span class="font-medium">Tampilkan kamar di halaman depan</span>
+                            </label>
+                        </div>
+
                         <div class="pt-3.5 border-t border-[#2D231C]/8 flex items-center justify-end gap-2.5">
                             <button type="button" wire:click="$set('showModal', false)"
                                 class="px-4 py-2 rounded-lg bg-[#EFE4D4] text-[#5C402C] font-semibold text-xs hover:bg-[#E2D6C3] transition-colors cursor-pointer">

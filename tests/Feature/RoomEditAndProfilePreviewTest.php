@@ -156,7 +156,7 @@ test('admin can edit room type with formatted base monthly price', function () {
     expect((float) $type->fresh()->base_monthly_price)->toBe(2750000.0);
 });
 
-test('tenant profile saves ktp photo and serves preview via public uploads route', function () {
+test('tenant profile saves ktp photo persistently as data uri and serves full view via authenticated media route', function () {
     Storage::fake('public');
 
     $tenant = User::factory()->create([
@@ -166,8 +166,10 @@ test('tenant profile saves ktp photo and serves preview via public uploads route
         'id_card_number' => '3171012345670009',
         'ktp_image' => null,
     ]);
+    $otherTenant = User::factory()->create(['role' => 'tenant']);
+    $admin = User::factory()->create(['role' => 'admin']);
 
-    $ktpFile = UploadedFile::fake()->image('ktp-penyewa.jpg', 640, 400);
+    $ktpFile = UploadedFile::fake()->image('ktp-penyewa.jpg', 1600, 1000);
 
     $component = Livewire::actingAs($tenant)
         ->test(ProfilePage::class)
@@ -179,17 +181,28 @@ test('tenant profile saves ktp photo and serves preview via public uploads route
     $tenant->refresh();
 
     expect($tenant->ktp_image)->not->toBeNull()
-        ->and($tenant->ktp_image)->toStartWith('uploads/ktp/');
-
-    Storage::disk('public')->assertExists($tenant->ktp_image);
+        ->and($tenant->ktp_image)->toStartWith('data:image/jpeg;base64,');
 
     $expectedUrl = FileUploadService::url($tenant->ktp_image);
     $component->assertSee($expectedUrl)
-        ->assertSee('Foto KTP tersimpan');
+        ->assertSee('Foto KTP tersimpan')
+        ->assertSee(route('media.ktp', ['user' => $tenant->id]));
 
-    // Public upload route serves the stored KTP file cleanly
-    $relativeUploadPath = substr($tenant->ktp_image, strlen('uploads/'));
-    $this->get('/uploads/'.$relativeUploadPath)->assertOk();
+    // Owner and admin can view the full KTP image directly even when ephemeral disk is empty
+    $this->actingAs($tenant)
+        ->get($tenant->ktp_full_view_url)
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/jpeg');
+
+    $this->actingAs($admin)
+        ->get($tenant->ktp_full_view_url)
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/jpeg');
+
+    // Other tenants cannot view someone else's KTP
+    $this->actingAs($otherTenant)
+        ->get($tenant->ktp_full_view_url)
+        ->assertForbidden();
 
     // Legacy storage/ktp/... path also resolves to /uploads/ktp/... without colliding with private /storage
     Storage::disk('public')->put('ktp/legacy-ktp.jpg', 'fake-image-bytes');

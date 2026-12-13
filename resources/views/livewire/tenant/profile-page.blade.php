@@ -113,11 +113,14 @@
                             </div>
                         </div>
                     @elseif ($existing_ktp_photo)
-                        @php $savedKtpUrl = $this->existingKtpUrl; @endphp
+                        @php
+                            $savedKtpUrl = $this->existingKtpUrl;
+                            $savedKtpViewUrl = $this->existingKtpViewUrl;
+                        @endphp
                         <div wire:key="saved-ktp-preview-{{ md5($existing_ktp_photo) }}" class="mt-2.5 space-y-1.5">
                             <div class="flex items-center justify-between gap-2 max-w-[260px]">
                                 <span class="text-xs font-medium text-[#7A6A5C]">Foto KTP tersimpan</span>
-                                <a href="{{ $savedKtpUrl }}"
+                                <a href="{{ $savedKtpViewUrl }}"
                                    target="_blank"
                                    class="text-xs font-medium text-[#8F6547] hover:text-[#5C402C] underline underline-offset-2 transition-colors">
                                     Lihat penuh

@@ -5,7 +5,7 @@
             <p class="text-xs sm:text-sm text-[#7A6A5C]">Ini adalah area aman aplikasi. Silakan konfirmasi password Anda sebelum melanjutkan.</p>
         </div>
 
-        <x-auth-session-status class="text-xs font-medium text-[#5C402C]" :status="session('status')" />
+        <x-toast-flash />
 
         <form method="POST" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-4">
             @csrf

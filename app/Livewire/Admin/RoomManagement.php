@@ -65,6 +65,8 @@ class RoomManagement extends Component
 
     public $status = 'available';
 
+    public bool $show_on_landing = true;
+
     // Multiple images
     public $imageFiles = [];
 
@@ -186,6 +188,7 @@ class RoomManagement extends Component
             'description' => 'nullable|string',
             'facilities' => 'nullable|array',
             'status' => 'required|in:available,occupied,pending_renewal',
+            'show_on_landing' => 'boolean',
             'imageFiles.*' => 'nullable|image|max:5120',
         ];
     }
@@ -234,6 +237,7 @@ class RoomManagement extends Component
             ? number_format((float) $defaultType->base_monthly_price, 0, ',', '.')
             : '';
         $this->status = 'available';
+        $this->show_on_landing = true;
         $this->facilities = [];
 
         $this->syncRoomFacilities();
@@ -266,6 +270,7 @@ class RoomManagement extends Component
         $this->facilities = $room->facilityItems->pluck('name')->toArray();
         $this->newFacility = '';
         $this->status = $room->status;
+        $this->show_on_landing = (bool) ($room->show_on_landing ?? true);
 
         $this->syncRoomFacilities();
 
@@ -352,6 +357,7 @@ class RoomManagement extends Component
             'size' => $this->size,
             'description' => $this->description,
             'status' => $this->status,
+            'show_on_landing' => (bool) $this->show_on_landing,
             'main_image' => $mainImage,
             'images' => $allImages,
         ];
