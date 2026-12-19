@@ -37,7 +37,7 @@ Tampilan One2Kost dirancang **responsive**, sehingga nyaman dibuka di berbagai p
 
 ---
 
-## 🔄 Alur Booking
+## Alur Booking
 
 1. **Pilih kamar & tanggal masuk** — tentukan unit dan durasi sewa dari katalog
 2. **Validasi jadwal** — sistem mengecek bentrok; jika terisi, pengajuan masuk daftar tunggu
@@ -46,7 +46,7 @@ Tampilan One2Kost dirancang **responsive**, sehingga nyaman dibuka di berbagai p
 
 ---
 
-## 🛠️ Teknologi
+## Teknologi
 
 - **Framework**: Laravel 13, Livewire 4, Tailwind CSS v4 & Alpine.js.
 - **Database:** MySQL
@@ -55,6 +55,6 @@ Tampilan One2Kost dirancang **responsive**, sehingga nyaman dibuka di berbagai p
 
 ---
 
-## 👤 Pembuat
+## Pembuat
 
 Dibuat oleh [@ulzptrzz](https://github.com/ulzptrzz).
